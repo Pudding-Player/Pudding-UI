@@ -34,7 +34,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json')); if(process.env.RELEASE_TAG!=='v'+p.version) throw Error('Version mismatch')"
+          node scripts/version.mjs
           pnpm pack --pack-destination dist
           cd dist
           sha256sum pudding-ui-*.tgz > SHA256SUMS.txt

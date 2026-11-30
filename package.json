@@ -56,7 +56,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "build": "node scripts/version.mjs && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "preview": "pnpm run build && pnpm --dir preview run dev",
     "pack:release": "pnpm run build && pnpm pack --pack-destination dist"
   },
@@ -65,12 +65,13 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.9.0",
+    "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@types/node": "^22.0.0"
+    "semver": "^7.8.6",
+    "typescript": "^5.9.0"
   },
   "packageManager": "pnpm@11.22.0"
 }
