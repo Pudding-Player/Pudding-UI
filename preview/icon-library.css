@@ -1,0 +1,80 @@
+.pudding-icon-library {
+  width: 100%;
+  height: calc(100dvh - 24px);
+  min-height: 320px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pudding-icon-library > .search-field { width: 100%; max-width: none; flex: none; }
+.pudding-icon-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(112px, calc(var(--icon-preview-size) + 48px)), 1fr));
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+}
+.pudding-icon-grid.is-compare {
+  grid-template-columns: repeat(auto-fill, minmax(max(192px, calc(var(--icon-preview-size) * 2 + 96px)), 1fr));
+}
+.pudding-icon-tile {
+  min-width: 0;
+  padding: 16px 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--radius);
+  background: transparent;
+}
+.pudding-icon-pair { display: flex; align-items: flex-start; justify-content: center; gap: 24px; }
+.pudding-icon-example { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pudding-icon-caption { color: var(--muted); font-size: 14px; }
+.pudding-static-icon,
+button.pudding-interactive-icon {
+  width: calc(var(--icon-preview-size) + 16px);
+  height: calc(var(--icon-preview-size) + 16px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+}
+.pudding-static-icon,
+.pudding-static-icon:hover { background: transparent; }
+.pudding-static-icon:active { scale: 1; }
+.pudding-icon-art { display: grid; place-items: center; }
+.pudding-icon-preview {
+  display: block;
+  width: var(--icon-preview-size);
+  height: var(--icon-preview-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.is-wordmark .pudding-icon-preview { width: calc(var(--icon-preview-size) + 16px); height: auto; }
+.pudding-icon-name {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--text);
+  text-align: center;
+}
+.pudding-icon-name > :last-child { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.pudding-icon-empty { padding: 32px 0; text-align: center; color: var(--muted); }
+.pudding-icon-usage { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; flex: none; }
+.pudding-icon-usage input { flex: 1 1 220px; min-width: 0; font-size: 14px; }

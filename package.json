@@ -1,0 +1,76 @@
+{
+  "name": "@pudding/ui",
+  "version": "0.1.2",
+  "description": "Pudding 的 React 组件、图标和交互动效。",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pudding-Player/Pudding-UI.git"
+  },
+  "homepage": "https://github.com/Pudding-Player/Pudding-UI#readme",
+  "bugs": "https://github.com/Pudding-Player/Pudding-UI/issues",
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "dist/**/*.css",
+    "dist/**/*.png",
+    "preview/*.ts",
+    "preview/*.tsx",
+    "preview/*.css",
+    "preview/*.mjs",
+    "preview/package.json",
+    "preview/tsconfig.json",
+    "frame.config.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons/index.js"
+    },
+    "./controls/*": {
+      "types": "./dist/controls/*.d.ts",
+      "import": "./dist/controls/*.js"
+    },
+    "./overlay/*": {
+      "types": "./dist/overlay/*.d.ts",
+      "import": "./dist/overlay/*.js"
+    },
+    "./chat/*": {
+      "types": "./dist/chat/*.d.ts",
+      "import": "./dist/chat/*.js"
+    },
+    "./brand/*": {
+      "types": "./dist/brand/*.d.ts",
+      "import": "./dist/brand/*.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./motion.css": "./dist/motion.css",
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "import": "./dist/motion/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "preview": "pnpm run build && pnpm --dir preview run dev",
+    "pack:release": "pnpm run build && pnpm pack --pack-destination dist"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/node": "^22.0.0"
+  },
+  "packageManager": "pnpm@11.22.0"
+}
