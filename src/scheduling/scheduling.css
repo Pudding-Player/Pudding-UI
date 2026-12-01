@@ -197,6 +197,22 @@
   min-width: 0;
   gap: 12px;
 }
+.schedule-primary-timing[data-mode="daily"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.schedule-primary-timing[data-mode="daily"] > .schedule-date-timing {
+  flex: 0 0 100%;
+}
+.schedule-primary-timing[data-mode="daily"] > .schedule-day-interval {
+  flex: none;
+}
+.schedule-primary-timing[data-mode="daily"]
+  > .schedule-timing-field:not(.schedule-date-timing) {
+  flex: 1;
+  max-width: 164px;
+}
 .schedule-day-interval {
   display: flex;
   align-items: center;

@@ -584,46 +584,10 @@ export function ScheduleEditor<Binding>({
                   ))}
                 </div>
               )}
-              {mode === "daily" && (
-                <label className="schedule-day-interval">
-                  <span>每</span>
-                  <input
-                    aria-label="间隔天数"
-                    inputMode="numeric"
-                    value={intervalDays}
-                    aria-invalid={!intervalValid || undefined}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      const n = /^\d+$/.test(value.trim())
-                        ? Number(value)
-                        : NaN;
-                      if (Number.isInteger(n) && n >= 1 && n <= 365)
-                        lastValidInterval.current = n;
-                      changeLayout(() => setIntervalDays(value));
-                      if (!startEdited.current)
-                        setIntervalStart(upcomingDate(times.daily));
-                    }}
-                    onBlur={() => {
-                      if (intervalValid)
-                        setIntervalDays(String(intervalNumber));
-                      else message.error("天数间隔须为 1–365 的整数");
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        if (intervalValid) event.currentTarget.blur();
-                        else message.error("天数间隔须为 1–365 的整数");
-                      }
-                    }}
-                  />
-                  <span>天</span>
-                </label>
-              )}
-              <div className="schedule-primary-timing">
+              <div className="schedule-primary-timing" data-mode={mode}>
                 {datePresent && (
                   <div
-                    className="schedule-timing-field"
+                    className="schedule-timing-field schedule-date-timing"
                     ref={dateGroup}
                     inert={!showDate}
                   >
@@ -726,14 +690,47 @@ export function ScheduleEditor<Binding>({
                       )}
                   </div>
                 )}
+                {mode === "daily" && (
+                  <label className="schedule-day-interval">
+                    <span>每</span>
+                    <input
+                      aria-label="间隔天数"
+                      inputMode="numeric"
+                      value={intervalDays}
+                      aria-invalid={!intervalValid || undefined}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        const n = /^\d+$/.test(value.trim())
+                          ? Number(value)
+                          : NaN;
+                        if (Number.isInteger(n) && n >= 1 && n <= 365)
+                          lastValidInterval.current = n;
+                        changeLayout(() => setIntervalDays(value));
+                        if (!startEdited.current)
+                          setIntervalStart(upcomingDate(times.daily));
+                      }}
+                      onBlur={() => {
+                        if (intervalValid)
+                          setIntervalDays(String(intervalNumber));
+                        else message.error("天数间隔须为 1–365 的整数");
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          if (intervalValid) event.currentTarget.blur();
+                          else message.error("天数间隔须为 1–365 的整数");
+                        }
+                      }}
+                    />
+                    <span>天</span>
+                  </label>
+                )}
                 <div
                   className="schedule-timing-field"
                   ref={timeGroup}
                   key="time"
                 >
-                  {datePresent && dateKind.current === "daily" && (
-                    <span className="schedule-field-label">执行时刻</span>
-                  )}
                   <ScheduleTimeField
                     key={mode}
                     index={0}
