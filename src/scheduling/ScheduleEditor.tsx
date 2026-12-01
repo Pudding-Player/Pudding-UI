@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "../Button";
 import { SearchField } from "../SearchField";
@@ -346,7 +346,7 @@ export function ScheduleEditor<Binding>({
   const drag = useScheduleDrag(queue, library, insert, removeEntry);
   useFlipList(
     queue,
-    `${pane}:${entries.map((entry) => entry.entryId).join(",")}`,
+    `${pane}:${drag.overIndex ?? "none"}:${entries.map((entry) => entry.entryId).join(",")}`,
   );
   useEffect(() => {
     let alive = true;
@@ -763,75 +763,90 @@ export function ScheduleEditor<Binding>({
               >
                 {entries.length ? (
                   entries.map((entry, index) => (
-                    <div
-                      className="schedule-queue-row"
-                      key={entry.entryId}
-                      data-entry-key={entry.entryId}
-                      data-sd-slot=""
-                      data-sd-id={entry.entryId}
-                      data-sd-flip-skip={
-                        drag.landingKey === entry.entryId ||
-                        (drag.source?.kind === "entry" &&
-                          drag.source.key === entry.entryId) ||
-                        undefined
-                      }
-                      data-landing={
-                        drag.landingKey === entry.entryId || undefined
-                      }
-                      data-dragging={
-                        (drag.source?.kind === "entry" &&
-                          drag.source.key === entry.entryId) ||
-                        undefined
-                      }
-                    >
-                      <button
-                        className="schedule-drag-handle"
-                        aria-label={`移动第 ${index + 1} 项 ${entry.title}`}
-                        onPointerDown={(event) =>
-                          drag.start(event, {
-                            kind: "entry",
-                            key: entry.entryId,
-                            title: entry.title,
-                          })
+                    <Fragment key={entry.entryId}>
+                      {drag.overIndex === index && (
+                        <div
+                          className="schedule-queue-placeholder"
+                          ref={drag.placeholder}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div
+                        className="schedule-queue-row"
+                        key={entry.entryId}
+                        data-entry-key={entry.entryId}
+                        data-sd-slot=""
+                        data-sd-id={entry.entryId}
+                        data-sd-flip-skip={
+                          drag.landingKey === entry.entryId ||
+                          (drag.source?.kind === "entry" &&
+                            drag.source.key === entry.entryId) ||
+                          undefined
                         }
-                        onKeyDown={(event) => {
-                          if (
-                            event.key !== "ArrowUp" &&
-                            event.key !== "ArrowDown"
-                          )
-                            return;
-                          event.preventDefault();
-                          insert(
-                            {
+                        data-landing={
+                          drag.landingKey === entry.entryId || undefined
+                        }
+                        data-dragging={
+                          (drag.source?.kind === "entry" &&
+                            drag.source.key === entry.entryId) ||
+                          undefined
+                        }
+                      >
+                        <button
+                          className="schedule-drag-handle"
+                          aria-label={`移动第 ${index + 1} 项 ${entry.title}`}
+                          onPointerDown={(event) =>
+                            drag.start(event, {
                               kind: "entry",
                               key: entry.entryId,
                               title: entry.title,
-                            },
-                            Math.max(
-                              0,
-                              Math.min(
-                                entries.length - 1,
-                                index + (event.key === "ArrowUp" ? -1 : 1),
+                            })
+                          }
+                          onKeyDown={(event) => {
+                            if (
+                              event.key !== "ArrowUp" &&
+                              event.key !== "ArrowDown"
+                            )
+                              return;
+                            event.preventDefault();
+                            insert(
+                              {
+                                kind: "entry",
+                                key: entry.entryId,
+                                title: entry.title,
+                              },
+                              Math.max(
+                                0,
+                                Math.min(
+                                  entries.length - 1,
+                                  index + (event.key === "ArrowUp" ? -1 : 1),
+                                ),
                               ),
-                            ),
-                          );
-                        }}
-                      >
-                        ⠿
-                      </button>
-                      <span className="schedule-order">{index + 1}</span>
-                      <span className="schedule-entry-title">
-                        {entry.title}
-                      </span>
-                      <IconButton
-                        aria-label={`移除第 ${index + 1} 项 ${entry.title}`}
-                        onClick={() => removeEntry(entry.entryId)}
-                      >
-                        <CloseIcon className="button-icon" />
-                      </IconButton>
-                    </div>
+                            );
+                          }}
+                        >
+                          ⠿
+                        </button>
+                        <span className="schedule-order">
+                          {index +
+                            1 +
+                            (drag.overIndex !== null && index >= drag.overIndex
+                              ? 1
+                              : 0)}
+                        </span>
+                        <span className="schedule-entry-title">
+                          {entry.title}
+                        </span>
+                        <IconButton
+                          aria-label={`移除第 ${index + 1} 项 ${entry.title}`}
+                          onClick={() => removeEntry(entry.entryId)}
+                        >
+                          <CloseIcon className="button-icon" />
+                        </IconButton>
+                      </div>
+                    </Fragment>
                   ))
-                ) : (
+                ) : drag.overIndex === null ? (
                   <div className="schedule-queue-empty">
                     <span className="schedule-desktop-hint">
                       从右侧拖入任务
@@ -844,6 +859,13 @@ export function ScheduleEditor<Binding>({
                       添加任务
                     </Button>
                   </div>
+                ) : null}
+                {drag.overIndex === entries.length && (
+                  <div
+                    className="schedule-queue-placeholder"
+                    ref={drag.placeholder}
+                    aria-hidden="true"
+                  />
                 )}
               </div>
               {entries.length >= 32 && (
@@ -892,6 +914,11 @@ export function ScheduleEditor<Binding>({
                 actions.map((action) => (
                   <div
                     className="schedule-library-row"
+                    data-dragging={
+                      (drag.source?.kind === "library" &&
+                        drag.source.action.id === action.id) ||
+                      undefined
+                    }
                     key={action.id}
                     role="button"
                     tabIndex={action.available ? 0 : -1}
@@ -953,15 +980,31 @@ export function ScheduleEditor<Binding>({
         {drag.source &&
           createPortal(
             <>
-              <div ref={drag.ghost} className="schedule-drag-ghost">
-                <span className="schedule-drag-title">
-                  {drag.source.kind === "library"
-                    ? drag.source.action.title
-                    : drag.source.title}
+              <div
+                ref={drag.ghost}
+                className="schedule-drag-ghost"
+                aria-hidden="true"
+              >
+                <span className="schedule-drag-grip">⠿</span>
+                <span className="schedule-drag-order">1</span>
+                <div className="schedule-drag-copy">
+                  <span className="schedule-drag-title">
+                    {drag.source.kind === "library"
+                      ? drag.source.action.title
+                      : drag.source.title}
+                  </span>
+                  <p className="schedule-drag-description">
+                    {drag.source.kind === "library"
+                      ? drag.source.action.content
+                      : ""}
+                  </p>
+                </div>
+                <span className="schedule-drag-action">
+                  <PlusIcon className="schedule-drag-add" />
+                  <CloseIcon className="schedule-drag-remove" />
                 </span>
                 <span className="schedule-drag-discard">松手移除</span>
               </div>
-              <div className="schedule-drop-marker" ref={drag.marker} />
             </>,
             queue.current?.closest(".sd-dialog-layer") ?? document.body,
           )}

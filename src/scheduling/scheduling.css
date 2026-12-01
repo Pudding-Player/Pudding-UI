@@ -513,6 +513,7 @@
   min-height: 180px;
 }
 .schedule-queue {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -719,43 +720,122 @@
   line-height: 1.7;
   padding: 16px;
 }
+.schedule-queue-placeholder {
+  height: var(--schedule-placeholder-height, 54px);
+  flex: none;
+}
+.schedule-library-row[data-dragging] {
+  opacity: 0.35;
+}
+/* 同一个拖动项由任务库外观连续收敛为执行行，不另造浮动气泡。 */
 .schedule-drag-ghost {
+  --schedule-drag-morph: 0;
+  --schedule-drag-description-height: 0px;
   position: fixed;
   left: 0;
   top: 0;
   z-index: 30;
   pointer-events: none;
-  padding: 14px 18px;
+  padding: calc(1px + 9px * var(--schedule-drag-morph))
+    calc(1px * (1 - var(--schedule-drag-morph)))
+    calc(10px * var(--schedule-drag-morph));
   display: flex;
   align-items: center;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--layout-radius);
-  box-shadow: var(--shadow);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: calc(var(--layout-radius) * (1 - var(--schedule-drag-morph)));
   background: var(--surface);
   color: var(--text);
   font-size: 15px;
   opacity: 0;
   will-change: transform;
 }
-.schedule-drop-marker {
-  position: fixed;
-  left: 0;
-  top: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--text);
-  z-index: 29;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
+.schedule-drag-ghost::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  opacity: calc(1 - var(--schedule-drag-morph));
 }
-.schedule-drag-title {
+.schedule-drag-grip {
+  flex: none;
+  padding: 0 calc(2px * var(--schedule-drag-morph));
+  margin-left: calc(14px * (1 - var(--schedule-drag-morph)));
+  margin-right: 8px;
+  text-align: center;
+  font-size: calc(18px + 2px * var(--schedule-drag-morph));
+  color: var(--muted);
+}
+.schedule-drag-order {
+  flex: none;
+  width: calc(24px * var(--schedule-drag-morph));
+  margin-right: calc(8px * var(--schedule-drag-morph));
+  opacity: var(--schedule-drag-morph);
+  overflow: hidden;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.schedule-drag-copy {
   flex: 1;
   min-width: 0;
+  padding: calc(16px * (1 - var(--schedule-drag-morph))) 0;
+}
+.schedule-drag-title {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: calc(550 - 150 * var(--schedule-drag-morph));
+}
+.schedule-drag-description {
+  margin: calc(5px * (1 - var(--schedule-drag-morph))) 0 0;
+  height: calc(
+    var(--schedule-drag-description-height) * (1 - var(--schedule-drag-morph))
+  );
+  opacity: calc(1 - var(--schedule-drag-morph));
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.schedule-drag-action {
+  position: relative;
+  align-self: stretch;
+  flex: none;
+  width: calc(48px - 22px * var(--schedule-drag-morph));
+  margin-left: 8px;
+  color: var(--muted);
+}
+.schedule-drag-action::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--border);
+  opacity: calc(1 - var(--schedule-drag-morph));
+}
+.schedule-drag-action svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.schedule-drag-add {
+  width: 22px;
+  height: 22px;
+  opacity: calc(1 - var(--schedule-drag-morph));
+  transform: translateX(0.5px);
+}
+.schedule-drag-remove {
+  width: 14px;
+  height: 14px;
+  opacity: var(--schedule-drag-morph);
 }
 .schedule-drag-discard {
   display: none;
