@@ -17,7 +17,7 @@ type Deformation = "stretch" | "squeeze" | "skew";
 /** 白球的前缘、后缘各自弯曲，停稳时精确回到原来的正圆。 */
 function knobOutline(stretch: number, squeeze: number, skew: number) {
   const rx = 10 * (1 + stretch + squeeze * 0.5);
-  const ry = 10 / (1 + stretch * 0.55) * (1 - squeeze);
+  const ry = 10 / (1 + stretch * 1.35) * (1 - squeeze);
   const left = 10 - rx * (1 - skew);
   const right = 10 + rx * (1 + skew);
   const top = 10 - ry;
