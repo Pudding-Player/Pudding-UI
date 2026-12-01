@@ -51,6 +51,11 @@
       "import": "./dist/brand/*.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./scheduling/*.css": "./dist/scheduling/*.css",
+    "./scheduling/*": {
+      "types": "./dist/scheduling/*.d.ts",
+      "import": "./dist/scheduling/*.js"
+    },
     "./motion.css": "./dist/motion.css",
     "./motion": {
       "types": "./dist/motion/index.d.ts",

@@ -574,3 +574,33 @@ catalog.push(
     ["setting-row", "theme-switch", "switch"],
   ),
 );
+
+catalog.push(
+  entry(
+    "schedule-time-field", "ScheduleTimeField", "时间选择", "日期与定时任务",
+    "scheduling/ScheduleTimeField.tsx", "完整的小时、分钟输入与循环滚轮，支持手输、键盘和展开收起动效。",
+    { value: "09:30" }, [text("value", "时间")], ["number-wheel", "icon-button"],
+  ),
+  entry(
+    "schedule-date-field", "ScheduleDateField", "日期选择", "日期与定时任务",
+    "scheduling/ScheduleDateField.tsx", "带日历弹层的日期输入，支持翻月、手输与最早日期限制。",
+    { value: "2026-12-01", min: "1601-01-01" }, [text("value", "日期"), text("min", "最早日期")], ["icon-button"],
+  ),
+  {
+    ...entry(
+      "schedule-editor", "ScheduleEditor", "定时任务编辑器", "日期与定时任务",
+      "scheduling/ScheduleEditor.tsx", "主程序共用编辑器，包含重复周期、日期时间、任务库与拖动排序；预览保存到本页。",
+      { open: true, editing: true, mode: "daily", entryCount: 2 }, [
+        bool("open", "显示弹窗"), bool("editing", "编辑已有任务"),
+        { ...select("mode", "重复方式", ["once", "daily", "weekly", "monthly"]), optionLabels: { once: "指定日期", daily: "按天", weekly: "每周", monthly: "每月" } },
+        { key: "entryCount", label: "已有任务数量", kind: "number", min: 0, max: 3 },
+      ], ["schedule-time-field", "schedule-date-field", "sliding-tabs", "dialog", "confirm-dialog", "search-field"],
+    ),
+    preview: { viewport: { width: 1120, height: 820, minWidth: 320 }, scene: false },
+  },
+  entry(
+    "schedule-card", "ScheduleCard", "定时任务卡片与菜单", "日期与定时任务",
+    "scheduling/ScheduleCard.tsx", "正式列表使用的任务卡片、开关和更多菜单，支持点击与右键；编辑操作打开完整编辑器。",
+    {}, [], ["switch", "icon-button", "schedule-editor"],
+  ),
+);

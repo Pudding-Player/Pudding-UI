@@ -3,10 +3,11 @@ import {
   Badge, Button, Checkbox, ComposerAction, ComposerDeck, ComposerField,
   Dialog, EmptyState, ExtensionList, ExtensionRow, FormField, IconButton,
   Radio, RunningCountBadge, SearchField, Select, SettingRow, SlidingTabs,
-  Switch, TaskCard, TextField, Toast,
+  Switch, TaskCard, TextField, Toast, ScheduleDateField, ScheduleTimeField,
 } from "@pudding/ui";
 import { HistoryIcon, PlayIcon, PlusIcon, SendIcon, SettingsIcon, StopIcon } from "@pudding/ui/icons";
 import "./component-gallery.css";
+import { ScheduleEditorDemo, ScheduleCardDemo } from "./SchedulingPreview";
 
 /** Live composition of the same controls consumed by the desktop application. */
 export function ComponentGallery() {
@@ -20,6 +21,9 @@ export function ComponentGallery() {
   const [message, setMessage] = useState("");
   const [dialog, setDialog] = useState(false);
   const [toast, setToast] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [scheduleDate, setScheduleDate] = useState("2026-12-01");
+  const [scheduleTime, setScheduleTime] = useState("09:30");
   return (
     <div className="component-gallery">
       <section aria-label="操作按钮">
@@ -101,6 +105,16 @@ export function ComponentGallery() {
           </div>
         </ComposerDeck>
       </section>
+      <section aria-label="日期与定时任务">
+        <h2>日期与定时任务</h2>
+        <div className="gallery-fields">
+          <FormField label="执行日期"><ScheduleDateField value={scheduleDate} min="1601-01-01" onChange={setScheduleDate} /></FormField>
+          <FormField label="执行时刻"><ScheduleTimeField index={0} value={scheduleTime} onChange={setScheduleTime} /></FormField>
+        </div>
+        <ScheduleCardDemo onEdit={() => setScheduleOpen(true)} />
+        <Button variant="secondary" onClick={() => setScheduleOpen(true)}>编辑定时任务</Button>
+      </section>
+      <ScheduleEditorDemo open={scheduleOpen} onClose={() => setScheduleOpen(false)} />
       <Dialog compact open={dialog} onClose={() => setDialog(false)} title="编辑任务" footer={<>
         <Button variant="secondary" onClick={() => setDialog(false)}>取消</Button>
         <Button variant="primary" onClick={() => { setDialog(false); setToast(true); }}>保存</Button>

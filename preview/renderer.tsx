@@ -40,6 +40,8 @@ import "./preview.css";
 import { ComponentGallery } from "./ComponentGallery";
 import { IconLibrary } from "./IconLibrary";
 
+import { SchedulingPreview } from "./SchedulingPreview";
+
 const str = (p: Props, key: string) => String(p[key] ?? "");
 const checked = (p: Props, key: string) => Boolean(p[key]);
 const width: CSSProperties = { width: "min(520px, 100%)", minWidth: 0 };
@@ -115,6 +117,14 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       />;
     case "component-gallery":
       return <ComponentGallery />;
+    case "schedule-time-field":
+      return <SchedulingPreview kind="time" props={p} onPatch={onPatch} />;
+    case "schedule-date-field":
+      return <SchedulingPreview kind="date" props={p} onPatch={onPatch} />;
+    case "schedule-editor":
+      return <SchedulingPreview kind="editor" props={p} onPatch={onPatch} />;
+    case "schedule-card":
+      return <SchedulingPreview kind="card" props={p} onPatch={onPatch} />;
     case "button":
       return (
         <Button

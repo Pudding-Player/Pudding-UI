@@ -18,6 +18,14 @@ Pudding 的 React 组件库，包含通用控件、弹窗、图标、任务卡�
 
 从 @pudding/ui 导入 Button 等组件，从 @pudding/ui/icons 导入图标，同时加载 @pudding/ui/styles.css 和 @pudding/ui/motion.css。支持 React 19 与 Vite 等打包器。发布包包含 JavaScript、TypeScript 声明、样式和图片。
 
+## 日期与定时任务组件
+
+`ScheduleTimeField` 提供小时、分钟输入与循环滚轮；`ScheduleDateField` 提供日期输入与日历弹层。预览入口为 `#pudding%3Aschedule-time-field` 和 `#pudding%3Aschedule-date-field`，支持独立使用和放入弹窗。
+
+`ScheduleEditor` 包含指定日期、按天、每周和每月的重复设置、任务库搜索、任务添加、拖动排序和确认弹窗。预览入口为 `#pudding%3Aschedule-editor`，组件总览也提供完整交互入口。调用方通过 `loadActions` 提供任务库，通过 `onSave` 保存 `ScheduleInput<Binding>`；`Binding` 由调用方定义，本库不连接调度服务、不依赖 Pudding IPC。主程序仅保留接口适配并使用本库同一份组件与样式。
+
+`ScheduleCard` 和 `ScheduleMenu` 提供受控的定时任务列表项、开关和更多菜单；主程序保留运行、启停和删除接口。预览入口为 `#pudding%3Aschedule-card`，可以打开完整编辑器。
+
 ## Pudding 构建
 
 默认正文字体为 Noto Sans SC，源文件与上游提交、SHA-256 存放在 `assets/fonts/`，字体采用 OFL-1.1 授权，允许商用、修改和嵌入。字体授权独立于本库的 GPL，随发布包与生产 CSS 保留。
