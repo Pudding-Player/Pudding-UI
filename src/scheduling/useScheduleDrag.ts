@@ -8,10 +8,9 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import type { ScheduleAction } from "./types";
-import { cancelVisual, springPosition } from "../motion";
 
 type Channel = { value: number; velocity: number };
-/** 与位置弹簧相同的临界阻尼，拖动反向时保留当前形态和速度。 */
+/** 形态使用临界阻尼，拖动反向时保留当前状态和速度。 */
 function advance(channel: Channel, target: number, dt: number) {
   const delta = channel.value - target,
     impulse = channel.velocity + 28 * delta;
@@ -51,6 +50,7 @@ export function useScheduleDrag<Binding>(
     source: ScheduleDragSource<Binding>;
     landingKey?: string;
     overIndex?: number | null;
+    settling?: boolean;
   } | null>(null);
   const source = presentation?.source ?? null;
   const ghost = useRef<HTMLDivElement>(null),
@@ -60,7 +60,6 @@ export function useScheduleDrag<Binding>(
   const releaseFrame = useRef(0),
     generation = useRef(0);
   const releaseAnimations = useRef<Animation[]>([]);
-  const releaseGhost = useRef<HTMLElement | null>(null);
   const dropZone = useRef<HTMLElement | null>(null);
   commit.current = drop;
   remove.current = discard;
@@ -76,25 +75,20 @@ export function useScheduleDrag<Binding>(
     index: number | null;
     discard: boolean;
     frame: number;
-    time: number;
     offsetX: number;
     offsetY: number;
     width: number;
     height: number;
     descriptionHeight: number;
     morph: Channel;
-    snapX: Channel;
-    snapY: Channel;
     drawnAt: number;
-    renderedX: number;
-    renderedY: number;
-    renderedVx: number;
-    renderedVy: number;
     widthVelocity: number;
     heightVelocity: number;
     renderedWidth: number;
     renderedHeight: number;
     previewIndex: number | null;
+    sourceIndex: number;
+    sourceOrder: string;
   } | null>(null);
   const released = useRef<NonNullable<typeof motion.current> | null>(null);
   useLayoutEffect(() => {
@@ -112,19 +106,14 @@ export function useScheduleDrag<Binding>(
     );
     node.style.opacity = "1";
     const order = node.querySelector(".schedule-drag-order");
-    const original = drag.capture
-      .closest(".schedule-queue-row")
-      ?.querySelector(".schedule-order");
-    if (order && original) order.textContent = original.textContent;
+    if (order) order.textContent = drag.sourceOrder;
   }, [source]);
   const stopRelease = () => {
     ++generation.current;
     cancelAnimationFrame(releaseFrame.current);
     releaseFrame.current = 0;
-    cancelVisual(releaseGhost.current ?? ghost.current);
     for (const animation of releaseAnimations.current) animation.cancel();
     releaseAnimations.current = [];
-    releaseGhost.current = null;
     released.current = null;
   };
   useEffect(() => {
@@ -198,7 +187,7 @@ export function useScheduleDrag<Binding>(
         : null;
       const index = next === -1 ? rows.length : next;
       drag.index = index;
-      const previewIndex = drag.source.kind === "library" ? index : null;
+      const previewIndex = index;
       const changed = drag.previewIndex !== previewIndex;
       if (changed) {
         drag.previewIndex = previewIndex;
@@ -216,14 +205,6 @@ export function useScheduleDrag<Binding>(
         "--schedule-placeholder-height",
         String(rowHeight) + "px",
       );
-      const slotY =
-        index === null
-          ? box.top
-          : index === rows.length
-            ? rows.at(-1)
-              ? rows.at(-1)!.top + rows.at(-1)!.height
-              : box.top - list.scrollTop
-            : rows[index]!.top;
       const scrollTarget = (element: HTMLElement, rect: DOMRect) => {
         if (
           !allowScroll ||
@@ -270,16 +251,11 @@ export function useScheduleDrag<Binding>(
       const height = drag.height + (rowHeight - drag.height) * progress;
       const freeX = drag.x - (width * drag.offsetX) / drag.width;
       const freeY = drag.y - (height * drag.offsetY) / drag.height;
-      advance(drag.snapX, inside ? box.left - freeX : 0, dt);
-      advance(drag.snapY, inside ? slotY - freeY : 0, dt);
-      const x = freeX + drag.snapX.value,
-        y = freeY + drag.snapY.value;
-      drag.renderedVx = (x - drag.renderedX) / dt;
-      drag.renderedVy = (y - drag.renderedY) / dt;
+      // 拖影位置只由指针和拾取点决定；投影位置只用于列表让位与松手落位。
+      const x = freeX,
+        y = freeY;
       drag.widthVelocity = (width - drag.renderedWidth) / dt;
       drag.heightVelocity = (height - drag.renderedHeight) / dt;
-      drag.renderedX = x;
-      drag.renderedY = y;
       drag.renderedWidth = width;
       drag.renderedHeight = height;
       if (ghost.current) {
@@ -301,9 +277,7 @@ export function useScheduleDrag<Binding>(
       if (scrolling) scrolling.element.scrollTop = scrolling.top;
       const unsettled =
         Math.abs(drag.morph.value - targetMorph) > 0.0005 ||
-        Math.abs(drag.morph.velocity) > 0.01 ||
-        Math.abs(drag.snapX.velocity) + Math.abs(drag.snapY.velocity) > 0.1 ||
-        (inside && Math.abs(x - box.left) + Math.abs(y - slotY) > 0.1);
+        Math.abs(drag.morph.velocity) > 0.01;
       drag.frame =
         scrolling || changed || unsettled
           ? requestAnimationFrame(() => draw(true))
@@ -312,7 +286,6 @@ export function useScheduleDrag<Binding>(
     const move = (event: PointerEvent) => {
       const drag = motion.current;
       if (!drag || drag.id !== event.pointerId) return;
-      drag.time = performance.now();
       drag.x = event.clientX;
       drag.y = event.clientY;
       if (
@@ -320,7 +293,10 @@ export function useScheduleDrag<Binding>(
         Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 4
       ) {
         drag.active = true;
-        setPresentation({ source: drag.source });
+        setPresentation({
+          source: drag.source,
+          overIndex: drag.source.kind === "entry" ? drag.sourceIndex : null,
+        });
         document.documentElement.dataset.sdDragging = "schedule";
       }
       if (drag.active) {
@@ -359,6 +335,7 @@ export function useScheduleDrag<Binding>(
             (drag.source.kind === "entry" ? drag.source.key : undefined));
         setPresentation({
           source: drag.source,
+          settling: true,
           ...(landingKey ? { landingKey } : {}),
         });
       });
@@ -376,7 +353,6 @@ export function useScheduleDrag<Binding>(
         releaseFrame.current = 0;
         const node = ghost.current;
         if (!node || generation.current !== current) return;
-        releaseGhost.current = node;
         if (discarded) {
           const transform = getComputedStyle(node).transform;
           const animation = node.animate(
@@ -446,18 +422,20 @@ export function useScheduleDrag<Binding>(
           };
           releaseFrame.current = requestAnimationFrame(tick);
         });
-        const velocity =
-          performance.now() - drag.time > 90
-            ? { x: 0, y: 0 }
-            : { x: drag.renderedVx, y: drag.renderedVy };
-        const movement = springPosition(
-          node,
-          { x: start.left, y: start.top },
-          to,
-          velocity,
+        const movement = node.animate(
+          [
+            { transform: getComputedStyle(node).transform },
+            { transform: translate(to.x, to.y) },
+          ],
+          {
+            duration: 240,
+            easing: "cubic-bezier(0.2,0,0,1)",
+            fill: "forwards",
+          },
         );
-        // 同一任务项以真实行尺寸落位后直接交接，不再用整卡淡入淡出掩盖形态切换。
-        void Promise.all([shape, movement]).then(complete, () => {});
+        releaseAnimations.current.push(movement);
+        // 位移只在松手后落位，形态完成后再由真实列表行接手。
+        void Promise.all([shape, movement.finished]).then(complete, () => {});
       });
     };
     const up = (event: PointerEvent) => {
@@ -477,11 +455,18 @@ export function useScheduleDrag<Binding>(
         finish(false);
       }
     };
-    const blur = () => finish(false);
+    const cancelGesture = () => finish(false);
+    const scroll = () => {
+      const drag = motion.current;
+      if (drag?.active && !drag.frame)
+        drag.frame = requestAnimationFrame(() => draw(false));
+    };
     window.addEventListener("pointermove", move, { passive: false });
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", cancel);
-    window.addEventListener("blur", blur);
+    window.addEventListener("blur", cancelGesture);
+    window.addEventListener("resize", cancelGesture);
+    document.addEventListener("scroll", scroll, true);
     window.addEventListener("keydown", key, true);
     return () => {
       const drag = motion.current;
@@ -497,7 +482,9 @@ export function useScheduleDrag<Binding>(
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
-      window.removeEventListener("blur", blur);
+      window.removeEventListener("blur", cancelGesture);
+      window.removeEventListener("resize", cancelGesture);
+      document.removeEventListener("scroll", scroll, true);
       window.removeEventListener("keydown", key, true);
     };
   }, [queue, library]);
@@ -509,13 +496,22 @@ export function useScheduleDrag<Binding>(
     stopRelease();
     if (ghost.current) flushSync(() => setPresentation(null));
     event.preventDefault();
-    event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     const rect = (
       event.currentTarget.closest(
         ".schedule-library-row,.schedule-queue-row",
       ) ?? event.currentTarget
     ).getBoundingClientRect();
+    const sourceRow = event.currentTarget.closest<HTMLElement>(
+      ".schedule-queue-row",
+    );
+    const sourceIndex = sourceRow
+      ? [
+          ...(queue.current?.querySelectorAll<HTMLElement>(
+            "[data-entry-key]",
+          ) ?? []),
+        ].indexOf(sourceRow)
+      : -1;
     motion.current = {
       source: next,
       id: event.pointerId,
@@ -528,7 +524,6 @@ export function useScheduleDrag<Binding>(
       index: null,
       discard: false,
       frame: 0,
-      time: performance.now(),
       offsetX: event.clientX - rect.left,
       offsetY: event.clientY - rect.top,
       width: rect.width,
@@ -539,22 +534,20 @@ export function useScheduleDrag<Binding>(
           ?.querySelector("p")
           ?.getBoundingClientRect().height ?? 0,
       morph: { value: next.kind === "entry" ? 1 : 0, velocity: 0 },
-      snapX: { value: 0, velocity: 0 },
-      snapY: { value: 0, velocity: 0 },
       drawnAt: performance.now(),
-      renderedX: rect.left,
-      renderedY: rect.top,
-      renderedVx: 0,
-      renderedVy: 0,
       widthVelocity: 0,
       heightVelocity: 0,
       renderedWidth: rect.width,
       renderedHeight: rect.height,
-      previewIndex: null,
+      previewIndex: next.kind === "entry" ? sourceIndex : null,
+      sourceIndex,
+      sourceOrder:
+        sourceRow?.querySelector(".schedule-order")?.textContent ?? "1",
     };
   };
   return {
     source,
+    dragging: Boolean(source) && !presentation?.settling,
     landingKey: presentation?.landingKey,
     overIndex: presentation?.overIndex ?? null,
     ghost,

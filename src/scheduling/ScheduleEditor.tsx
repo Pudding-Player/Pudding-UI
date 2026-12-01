@@ -344,6 +344,13 @@ export function ScheduleEditor<Binding>({
   const removeEntry = (key: string) =>
     setEntries((current) => current.filter((entry) => entry.entryId !== key));
   const drag = useScheduleDrag(queue, library, insert, removeEntry);
+  const draggedKey =
+    drag.dragging && drag.source?.kind === "entry" ? drag.source.key : null;
+  const draggedIndex = draggedKey
+    ? entries.findIndex((entry) => entry.entryId === draggedKey)
+    : -1;
+  const projectedIndex = (index: number) =>
+    index - (draggedIndex >= 0 && index > draggedIndex ? 1 : 0);
   useFlipList(
     queue,
     `${pane}:${drag.overIndex ?? "none"}:${entries.map((entry) => entry.entryId).join(",")}`,
@@ -764,13 +771,14 @@ export function ScheduleEditor<Binding>({
                 {entries.length ? (
                   entries.map((entry, index) => (
                     <Fragment key={entry.entryId}>
-                      {drag.overIndex === index && (
-                        <div
-                          className="schedule-queue-placeholder"
-                          ref={drag.placeholder}
-                          aria-hidden="true"
-                        />
-                      )}
+                      {index !== draggedIndex &&
+                        drag.overIndex === projectedIndex(index) && (
+                          <div
+                            className="schedule-queue-placeholder"
+                            ref={drag.placeholder}
+                            aria-hidden="true"
+                          />
+                        )}
                       <div
                         className="schedule-queue-row"
                         key={entry.entryId}
@@ -779,7 +787,8 @@ export function ScheduleEditor<Binding>({
                         data-sd-id={entry.entryId}
                         data-sd-flip-skip={
                           drag.landingKey === entry.entryId ||
-                          (drag.source?.kind === "entry" &&
+                          (drag.dragging &&
+                            drag.source?.kind === "entry" &&
                             drag.source.key === entry.entryId) ||
                           undefined
                         }
@@ -787,7 +796,8 @@ export function ScheduleEditor<Binding>({
                           drag.landingKey === entry.entryId || undefined
                         }
                         data-dragging={
-                          (drag.source?.kind === "entry" &&
+                          (drag.dragging &&
+                            drag.source?.kind === "entry" &&
                             drag.source.key === entry.entryId) ||
                           undefined
                         }
@@ -828,9 +838,10 @@ export function ScheduleEditor<Binding>({
                           ⠿
                         </button>
                         <span className="schedule-order">
-                          {index +
+                          {projectedIndex(index) +
                             1 +
-                            (drag.overIndex !== null && index >= drag.overIndex
+                            (drag.overIndex !== null &&
+                            projectedIndex(index) >= drag.overIndex
                               ? 1
                               : 0)}
                         </span>
@@ -860,7 +871,8 @@ export function ScheduleEditor<Binding>({
                     </Button>
                   </div>
                 ) : null}
-                {drag.overIndex === entries.length && (
+                {drag.overIndex ===
+                  entries.length - (draggedIndex >= 0 ? 1 : 0) && (
                   <div
                     className="schedule-queue-placeholder"
                     ref={drag.placeholder}

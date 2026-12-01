@@ -538,7 +538,16 @@
   flex: none;
 }
 .schedule-queue-row[data-dragging] {
-  opacity: 0.35;
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+:root[data-sd-dragging="schedule"]
+  :is(.schedule-drag-handle, .schedule-library-row):focus-visible {
+  outline: none;
 }
 .schedule-queue-row[data-landing] {
   opacity: 0;
