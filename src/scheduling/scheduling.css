@@ -294,9 +294,9 @@
 }
 .schedule-weekdays button[aria-pressed="true"],
 .schedule-month-grid button[aria-pressed="true"] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--surface);
+  background: var(--solid);
+  border-color: var(--solid);
+  color: var(--liquid-ink, #fff);
 }
 .schedule-month {
   position: relative;
@@ -450,8 +450,21 @@
   color: var(--muted);
 }
 .schedule-calendar-days button[aria-pressed="true"] {
-  background: var(--text);
-  color: var(--surface);
+  background: var(--solid);
+  color: var(--liquid-ink, #fff);
+}
+
+:is(.schedule-weekdays, .schedule-month-grid, .schedule-calendar-days)
+  button
+  > .liquid-fill {
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+:is(.schedule-weekdays, .schedule-month-grid, .schedule-calendar-days)
+  button[aria-pressed="true"]
+  > .liquid-fill {
+  opacity: 1;
 }
 .schedule-calendar-days button:disabled {
   cursor: default;

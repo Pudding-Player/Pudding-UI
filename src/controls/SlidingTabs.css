@@ -56,6 +56,15 @@
   color: var(--text);
 }
 
+.sd-tabs[data-variant="primary"] .sd-tabs-pill {
+  background: var(--solid);
+}
+
+.sd-tabs[data-variant="primary"] button.is-active,
+.sd-tabs[data-variant="primary"] button.is-active .sd-tabs-count {
+  color: var(--liquid-ink, #fff);
+}
+
 .sd-tabs button:active:not(:disabled) {
   transform: none;
   scale: 1;

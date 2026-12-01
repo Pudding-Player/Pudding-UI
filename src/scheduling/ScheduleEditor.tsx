@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "../Button";
 import { SearchField } from "../SearchField";
+import { LiquidFill } from "../LiquidFill";
 import { Dialog } from "../overlay/Dialog";
 import { ConfirmDialog } from "../overlay/ConfirmDialog";
 import { useMessage } from "../overlay/Message";
@@ -542,6 +543,7 @@ export function ScheduleEditor<Binding>({
       >
         <div className="schedule-mobile-tabs">
           <SlidingTabs
+            variant="primary"
             ariaLabel="定时任务设置"
             value={pane}
             onChange={setPane}
@@ -556,6 +558,7 @@ export function ScheduleEditor<Binding>({
             <div className="schedule-time-section" ref={timeSection}>
               <h3>执行时间</h3>
               <SlidingTabs
+                variant="primary"
                 ariaLabel="重复方式"
                 value={mode}
                 onChange={(next) => {
@@ -572,8 +575,10 @@ export function ScheduleEditor<Binding>({
                       type="button"
                       aria-label={`周${day}`}
                       aria-pressed={weekdays.includes(i + 1)}
+                      data-liquid-control=""
                       onClick={() => setWeekdays(toggle(weekdays, i + 1))}
                     >
+                      <LiquidFill interactive={weekdays.includes(i + 1)} />
                       {day}
                     </button>
                   ))}
@@ -691,12 +696,16 @@ export function ScheduleEditor<Binding>({
                                 key={day}
                                 type="button"
                                 aria-pressed={monthDays.includes(day)}
+                                data-liquid-control=""
                                 onClick={() =>
                                   changeLayout(() =>
                                     setMonthDays(toggle(monthDays, day)),
                                   )
                                 }
                               >
+                                <LiquidFill
+                                  interactive={monthDays.includes(day)}
+                                />
                                 {day}
                               </button>
                             ),
@@ -705,8 +714,10 @@ export function ScheduleEditor<Binding>({
                             type="button"
                             className="schedule-last-day"
                             aria-pressed={lastDay}
+                            data-liquid-control=""
                             onClick={() => setLastDay(!lastDay)}
                           >
+                            <LiquidFill interactive={lastDay} />
                             月末
                           </button>
                         </div>,
@@ -846,6 +857,7 @@ export function ScheduleEditor<Binding>({
           <section className="schedule-library">
             <h3>任务库</h3>
             <SlidingTabs
+              variant="primary"
               ariaLabel="任务来源"
               value={libraryTab}
               onChange={(value) => {

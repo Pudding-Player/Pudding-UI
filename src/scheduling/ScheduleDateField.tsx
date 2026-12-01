@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconButton } from "../Button";
+import { LiquidFill } from "../LiquidFill";
 import { CalendarIcon, ChevronIcon } from "../icons";
 import { usePresence } from "../motion";
 import { useMessage } from "../overlay/Message";
@@ -250,6 +251,7 @@ export function ScheduleDateField({
                     type="button"
                     aria-label={text}
                     aria-pressed={text === value}
+                    data-liquid-control=""
                     data-outside={
                       date.getMonth() !== month.getMonth() || undefined
                     }
@@ -262,6 +264,7 @@ export function ScheduleDateField({
                         ?.focus({ preventScroll: true });
                     }}
                   >
+                    <LiquidFill interactive={text === value} />
                     {date.getDate()}
                   </button>
                 );

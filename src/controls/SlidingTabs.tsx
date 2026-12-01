@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { motionDisabled } from "../motion";
+import { LiquidFill } from "../LiquidFill";
 import "./SlidingTabs.css";
 
 export function SlidingTabs<T extends string>({
@@ -7,6 +8,7 @@ export function SlidingTabs<T extends string>({
   value,
   onChange,
   ariaLabel,
+  variant = "neutral",
 }: {
   items: ReadonlyArray<{
     id: T;
@@ -18,6 +20,7 @@ export function SlidingTabs<T extends string>({
   /** T 只由 items 与 value 推导；不加 NoInfer 时，直接传入的 setState 会把它推导成 string。 */
   onChange(id: NoInfer<T>): void;
   ariaLabel: string;
+  variant?: "neutral" | "primary";
 }) {
   const root = useRef<HTMLElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -123,8 +126,21 @@ export function SlidingTabs<T extends string>({
   useLayoutEffect(() => () => motion.current?.cancel(), []);
 
   return (
-    <nav ref={root} className="sd-tabs" aria-label={ariaLabel}>
-      <span className="sd-tabs-pill" ref={pill} aria-hidden="true" />
+    <nav
+      ref={root}
+      className="sd-tabs"
+      aria-label={ariaLabel}
+      data-variant={variant}
+      data-liquid-control={variant === "primary" ? "" : undefined}
+    >
+      <span
+        className="sd-tabs-pill"
+        ref={pill}
+        aria-hidden="true"
+        data-liquid-surface={variant === "primary" ? "" : undefined}
+      >
+        {variant === "primary" && <LiquidFill />}
+      </span>
       {items.map((item) => (
         <button
           key={item.id}
