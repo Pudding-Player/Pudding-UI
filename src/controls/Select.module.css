@@ -52,8 +52,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  border-radius: var(--radius);
   cursor: pointer;
   min-height: var(--control-height);
 }
@@ -65,12 +65,11 @@
 .select-footer {
   display: block;
   width: 100%;
-  /* 弹层自身 overflow: auto 会按圆角裁掉子元素，这里不用再倒角。 */
   margin-top: 4px;
-  padding: 8px 10px;
+  padding: 8px 12px;
   border: 0;
   border-top: var(--border-width, 1px) solid var(--border);
-  border-radius: 0;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--secondary);
   text-align: left;
