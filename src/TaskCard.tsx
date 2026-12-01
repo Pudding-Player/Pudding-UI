@@ -9,6 +9,7 @@ import {
 import { createPortal } from "react-dom";
 
 import { MoreIcon, PinIcon } from "./icons";
+import { usePresence } from "./motion";
 import "./task-card.css";
 import { useT } from "./i18n";
 
@@ -78,6 +79,7 @@ export function TaskCard<T extends TaskCardData>({
   );
   const container = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const menuPresent = usePresence(menu, panel, { y: 4, scale: 0.985 });
   const softwareNames =
     applications ?? (task.shortcut ? [task.shortcut.applicationName] : []);
   const targetNames =
@@ -90,7 +92,7 @@ export function TaskCard<T extends TaskCardData>({
     node.style.left = `${Math.max(8, Math.min(menuPoint?.x ?? box.right - node.offsetWidth, innerWidth - node.offsetWidth - 8))}px`;
     node.style.top = `${Math.max(8, Math.min(menuPoint?.y ?? box.bottom + 4, innerHeight - node.offsetHeight - 8))}px`;
     node.style.transformOrigin = menuPoint ? "top left" : "top right";
-  }, [menu, menuPoint]);
+  }, [menu, menuPresent, menuPoint]);
   useEffect(() => {
     if (!menu) return;
     const close = (event: PointerEvent) => {
@@ -200,13 +202,16 @@ export function TaskCard<T extends TaskCardData>({
           >
             <MoreIcon className="button-icon" />
           </IconButton>
-          {menu &&
+          {menuPresent &&
             createPortal(
               <div
                 className="task-menu task-card-action-menu"
                 role="menu"
                 ref={panel}
                 aria-label={`${task.name} 的更多操作`}
+                aria-hidden={!menu}
+                inert={!menu}
+                data-state={menu ? "open" : "closing"}
                 data-context-menu-owner="task"
                 onClick={(event) => event.stopPropagation()}
                 onKeyDown={(event) => {
