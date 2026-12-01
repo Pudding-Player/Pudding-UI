@@ -339,8 +339,14 @@ export function useScheduleDrag<Binding>(
           ...(landingKey ? { landingKey } : {}),
         });
       });
-      if (discarded && document.activeElement === document.body)
-        queue.current?.focus({ preventScroll: true });
+      // 指针拖回任务库后清除左侧残留焦点，不再聚焦列表容器。
+      const focused = document.activeElement;
+      if (
+        discarded &&
+        focused instanceof HTMLElement &&
+        queue.current?.contains(focused)
+      )
+        focused.blur();
       clearDragging();
       const current = ++generation.current;
       const complete = () => {
