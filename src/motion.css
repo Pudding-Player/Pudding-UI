@@ -81,11 +81,9 @@ textarea {
   transition-duration: 70ms;
 }
 
-.switch::after {
+.switch-knob {
   transition:
-    transform var(--motion-base) var(--ease-enter),
-    background-color var(--motion-fast) var(--ease-standard),
-    box-shadow var(--motion-fast) var(--ease-standard);
+    color var(--motion-fast) var(--ease-standard);
 }
 
 .conversation-status.running {

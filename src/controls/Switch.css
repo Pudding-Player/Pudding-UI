@@ -12,20 +12,29 @@
     var(--ease-standard, ease);
 }
 
-.switch::after {
-  content: "";
+.switch-knob {
   position: absolute;
   left: 3px;
   top: 3px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 1px 3px #0002;
+  color: var(--surface);
   transition:
-    transform var(--motion-base, 240ms) var(--ease-enter, ease),
-    background-color var(--motion-fast, 120ms) var(--ease-standard, ease),
-    box-shadow var(--motion-fast, 120ms) var(--ease-standard, ease);
+    color var(--motion-fast, 120ms) var(--ease-standard, ease);
+}
+
+.switch-knob > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px #0002);
+}
+
+.switch-knob path {
+  fill: currentColor;
+  stroke: none;
 }
 
 .switch.on {
@@ -41,9 +50,8 @@
   opacity: 1;
 }
 
-.switch.on::after {
-  background: var(--inverse);
-  transform: translateX(14px);
+.switch.on .switch-knob {
+  color: var(--inverse);
 }
 
 .switch:focus-visible {
