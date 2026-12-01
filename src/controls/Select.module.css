@@ -7,7 +7,7 @@
   min-height: var(--control-height);
   border: var(--border-width, 1px) solid var(--border);
   border-radius: var(--control-radius);
-  padding: 0 11px;
+  padding: 0 13px;
   background: var(--surface);
   text-align: left;
   font-size: var(--font-body);

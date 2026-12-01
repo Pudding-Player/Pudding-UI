@@ -640,6 +640,10 @@ a {
   box-shadow: none;
 }
 
+.form-section input.sd-field:not(.is-bare) {
+  padding-inline: 14px;
+}
+
 :where(input:not([type="checkbox"])):hover,
 .form-section input:hover {
   border-color: var(--border-strong);
