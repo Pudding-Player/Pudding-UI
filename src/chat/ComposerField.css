@@ -2,7 +2,7 @@
    垂直间距只由外层 deck 的 padding 出一层：textarea 自身 padding 为 0、
    高度即行高，否则顶部边距叠成 16+11，且空框 caret 会撑满 46px 沉底。 */
 textarea.sd-field.is-bare.sd-composer-field {
-  font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  font-family: var(--font-family);
   font-size: 15px;
   font-weight: 400;
   line-height: 24px;

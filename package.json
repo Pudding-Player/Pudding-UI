@@ -15,6 +15,8 @@
     "dist/**/*.d.ts",
     "dist/**/*.css",
     "dist/**/*.png",
+    "dist/**/*.woff2",
+    "dist/fonts/OFL.txt",
     "preview/*.ts",
     "preview/*.tsx",
     "preview/*.css",
@@ -56,9 +58,10 @@
     }
   },
   "scripts": {
-    "build": "node scripts/version.mjs && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "build": "node scripts/version.mjs && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs && node scripts/build-fonts.mjs",
     "preview": "pnpm run build && pnpm --dir preview run dev",
-    "pack:release": "pnpm run build && pnpm pack --pack-destination dist"
+    "prepack": "pnpm run build",
+    "pack:release": "pnpm pack --pack-destination dist"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -71,6 +74,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "semver": "^7.8.6",
+    "subset-font": "2.9.0",
     "typescript": "^5.9.0"
   },
   "packageManager": "pnpm@11.22.0"

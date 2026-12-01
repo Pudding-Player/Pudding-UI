@@ -20,6 +20,10 @@ Pudding 的 React 组件库，包含通用控件、弹窗、图标、任务卡�
 
 ## Pudding 构建
 
+默认正文字体为 Noto Sans SC，源文件与上游提交、SHA-256 存放在 `assets/fonts/`，字体采用 OFL-1.1 授权，允许商用、修改和嵌入。字体授权独立于本库的 GPL，随发布包与生产 CSS 保留。
+
+`pnpm build` 自动扫描 `src/` 和 `preview/` 文案，以 HarfBuzz 裁成字重 400–700 的 WOFF2。消费方构建可追加 `--text-dir <相对 UI 库根目录的源码路径>`，支持多个目录；Pudding 主程序已将 `web/src/` 接入正常构建与打包流程。完整 TTF 仅作为构建输入，不进入组件发布包或软件前端；文案以外的动态字符回退系统字体。运行时无需访问字体服务。
+
 [Pudding 主仓](https://github.com/Pudding-Player/Pudding) 在 packages/ui 以固定提交的子模块引用本仓库，通过 workspace 依赖使用同一组件包。主程序构建先构建 UI，再打包主窗口和托盘。升级时更新子模块提交与锁文件。
 
 ## 发布

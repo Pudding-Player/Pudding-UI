@@ -1,4 +1,5 @@
 /* 共用设计变量、文档默认样式与可复用控件。页面布局在各自的页面组件旁边。 */
+@import "./fonts.css";
 
 :root {
   --motion-fast: 120ms;
@@ -48,6 +49,7 @@
   --font-item: 16px;
   --font-section: 18px;
   --font-page: 24px;
+  --font-family: "Noto Sans SC", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
   --gold: #fa7924;
   --gold-bright: #f2dfbc;
   --chat-user: var(--accent);
@@ -57,8 +59,7 @@
   --chat-message-meta-height: 24px;
   --chat-message-action-size: 24px;
   color-scheme: light;
-  font-family:
-    Inter, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  font-family: var(--font-family);
   color: var(--text);
   background: var(--surface);
   font-synthesis: none;
