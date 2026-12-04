@@ -38,6 +38,6 @@ Pudding 的 React 组件库，包含通用控件、弹窗、图标、任务卡�
 
 package.json 为版本来源。先提交代码并推送对应 v<版本> 标签，再在 GitHub Actions 手动运行 Release Pudding UI，填写该已有标签。工作流核对标签与包版本一致后，使用锁文件构建组件和独立预览，发布 npm 格式压缩包与 SHA-256 校验文件。推送代码或标签只更新仓库。pnpm pack:release 可在本地生成包。
 
-许可证为 GPL-3.0-only，见 [LICENSE](LICENSE)。
+许可证为 [GPL v3](LICENSE)。
 
 版本格式按 BGI 使用的 Semver 3 SDK 所遵循的 SemVer 2.0，支持 major.minor.patch、alpha/beta/rc 等预发布标识以及 +build 元数据。版本号由维护者在 package.json 明确设置，发布仍由 Actions 手动触发。
