@@ -1,0 +1,61 @@
+.sd-scroll-area {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding-inline: var(--sd-scroll-inset, 10px);
+}
+
+.sd-scroll-viewport {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+}
+
+.sd-scroll-viewport:focus-visible {
+  border-radius: var(--radius);
+  outline: 1px solid var(--muted);
+  outline-offset: -1px;
+}
+
+.sd-scroll-viewport::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.sd-scroll-viewport::-webkit-scrollbar-track,
+.sd-scroll-viewport::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.sd-scroll-viewport::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 64%, var(--border-strong));
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+.sd-scroll-viewport::-webkit-scrollbar-thumb:hover,
+.sd-scroll-viewport:focus-visible::-webkit-scrollbar-thumb {
+  background-color: var(--secondary);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .sd-scroll-viewport {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .sd-scroll-viewport {
+    scrollbar-color: auto;
+  }
+
+  .sd-scroll-viewport::-webkit-scrollbar-thumb {
+    background-color: CanvasText;
+  }
+}

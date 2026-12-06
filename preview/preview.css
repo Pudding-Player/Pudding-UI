@@ -43,3 +43,11 @@ body {
 .frame-radio-options label {
   align-items: center;
 }
+.frame-scroll-area {
+  block-size: 210px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.frame-scroll-content {
+  padding: 12px 20px;
+}
