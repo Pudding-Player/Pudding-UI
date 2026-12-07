@@ -41,8 +41,8 @@ import "./preview.css";
 import { ComponentGallery } from "./ComponentGallery";
 import { IconLibrary } from "./IconLibrary";
 import { GuidePreview } from "./GuidePreview";
-
 import { SchedulingPreview } from "./SchedulingPreview";
+import { MessageProvider, useMessage } from "@pudding/ui/overlay/Message";
 
 const str = (p: Props, key: string) => String(p[key] ?? "");
 const checked = (p: Props, key: string) => Boolean(p[key]);
@@ -86,13 +86,26 @@ function RadioPreview({
   );
 }
 
+function MessagePreview({ tone, content }: { tone: string; content: string }) {
+  const message = useMessage();
+  return (
+    <Button variant="primary" onClick={() => {
+      if (tone === "error") message.error(content);
+      else if (tone === "success") message.success(content);
+      else message.info(content);
+    }}>显示消息</Button>
+  );
+}
+
 function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
   const id = entry.id.slice("pudding:".length);
+  const label = (key = "label") => str(p, key).trim() || str(entry.props, key);
   const change = (key: string) => (value: string | boolean) =>
     onPatch(key, value);
   const field = (composer = false) =>
     composer ? (
       <ComposerField
+        aria-label="输入消息"
         value={str(p, "value")}
         placeholder={str(p, "placeholder")}
         disabled={checked(p, "disabled")}
@@ -141,15 +154,15 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
             )
           }
         >
-          {str(p, "children")}
+          {label("children")}
         </Button>
       );
     case "icon-button":
       return (
         <IconButton
           type="button"
-          aria-label={str(p, "label")}
-          title={str(p, "label")}
+          aria-label={label()}
+          title={label()}
           disabled={checked(p, "disabled")}
           onClick={() => onPatch("clicks", Number(p.clicks ?? 0) + 1)}
         >
@@ -164,7 +177,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       return (
         <Switch
           checked={checked(p, "checked")}
-          label={str(p, "label")}
+          label={label()}
           disabled={checked(p, "disabled")}
           onChange={change("checked")}
         />
@@ -173,7 +186,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       return (
         <Checkbox
           checked={checked(p, "checked")}
-          label={str(p, "label")}
+          label={label()}
           disabled={checked(p, "disabled")}
           onChange={change("checked")}
         />
@@ -188,7 +201,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
         <CyclicNumberWheel
           count={count}
           value={value}
-          label={str(p, "label")}
+          label={label()}
           onChange={(step) => onPatch("value", step)}
         />
       );
@@ -233,7 +246,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       return inside(
         <Select
           value={str(p, "value")}
-          label={str(p, "label")}
+          label={label()}
           placeholder={str(p, "placeholder")}
           options={options}
           disabled={checked(p, "disabled")}
@@ -256,7 +269,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       return inside(
         <InlineRename
           value={str(p, "value")}
-          label={str(p, "label")}
+          label={label()}
           onChange={change("value")}
           onSubmit={() => onPatch("outcome", "已提交")}
           onCancel={() => onPatch("outcome", "已取消")}
@@ -339,12 +352,12 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
     case "setting-row":
       return inside(
         <SettingRow
-          label={str(p, "label")}
+          label={label()}
           hint={str(p, "hint")}
           compact={checked(p, "compact")}
         >
           <Switch
-            label={str(p, "label")}
+            label={label()}
             checked={checked(p, "checked")}
             onChange={change("checked")}
           />
@@ -413,12 +426,14 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
           </ConfirmDialog>
         </>
       );
+    case "message":
+      return <MessagePreview tone={str(p, "tone")} content={str(p, "content")} />;
     case "toast":
       return (
         <>
           <Button onClick={() => onPatch("visible", true)}>显示提示</Button>
-          {checked(p, "visible") && (
             <Toast
+              open={checked(p, "visible")}
               message={str(p, "message")}
               duration={Number(p.duration) || 0}
               onDismiss={() => onPatch("visible", false)}
@@ -431,7 +446,6 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
                   }
                 : {})}
             />
-          )}
         </>
       );
     case "extension-row":
@@ -439,7 +453,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
         animated(
           <ExtensionList>
             <ExtensionRow
-              name={str(p, "name")}
+              name={label("name")}
               meta={str(p, "meta")}
               description={str(p, "description")}
               flag={str(p, "flag")}
@@ -476,7 +490,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
     case "task-card": {
       const task: TaskCardData = {
         id: "preview",
-        name: str(p, "name"),
+        name: label("name"),
         description: str(p, "description"),
         pinned: checked(p, "pinned"),
         state: str(p, "state"),
@@ -521,38 +535,44 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
     }
     case "composer-field":
       return inside(field(true));
-    case "composer-deck":
+    case "composer-deck": {
+      const hasDraft = Boolean(str(p, "value").trim());
+      const stop = checked(p, "submitted") && !hasDraft;
       return inside(
         <ComposerDeck>
           {field(true)}
           <div className="frame-composer-actions">
-            <Button
-              variant="subtle"
+            <IconButton
+              className="sd-composer-leading-action"
+              aria-label="插入快捷任务命令"
+              title="插入快捷任务命令"
               onClick={() => onPatch("value", "创建快捷任务")}
             >
-              创建快捷任务
-            </Button>
+              <Icons.PlusIcon className="button-icon" />
+            </IconButton>
             <ComposerAction
-              aria-label="发送"
-              disabled={!str(p, "value").trim()}
-              onClick={() => onPatch("submitted", true)}
-            >
-              <Icons.SendIcon className="button-icon" />
-            </ComposerAction>
+              action={stop ? "stop" : "send"}
+              aria-label={stop ? "停止任务" : "发送"}
+              disabled={!stop && !hasDraft}
+              onClick={() => {
+                if (!stop) onPatch("value", "");
+                onPatch("submitted", !stop);
+              }}
+            />
           </div>
         </ComposerDeck>,
       );
+    }
     case "composer-action": {
       const stop = p.variant === "stop";
-      const Icon = stop ? Icons.StopIcon : Icons.SendIcon;
       return (
         <ComposerAction
-          aria-label={stop ? "停止" : "发送"}
+          action={stop ? "stop" : "send"}
+          aria-label={stop ? "停止任务" : "发送"}
           disabled={checked(p, "disabled")}
-          onClick={() => onPatch("clicks", Number(p.clicks ?? 0) + 1)}
-        >
-          <Icon className="button-icon" />
-        </ComposerAction>
+          pending={checked(p, "pending")}
+          onClick={() => onPatch("variant", stop ? "send" : "stop")}
+        />
       );
     }
     case "motion-switch":
@@ -579,6 +599,16 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
 let previous: string[] = [];
 function applyTheme(theme: Theme, tokens: Record<string, string>) {
   const root = document.documentElement;
+  // 独立深色链接先用库的深色变量，防止工作台的默认浅色在首次同步前露出。
+  if (
+    !root.hasAttribute("data-pudding-preview-ready") &&
+    root.dataset.puddingPreview === "dark" &&
+    theme.mode !== "dark"
+  ) {
+    root.dataset.theme = "dark";
+    root.dataset.puddingPreviewReady = "";
+    return;
+  }
   for (const name of previous) root.style.removeProperty(name);
   root.dataset.theme = theme.mode;
   // 不同语义颜色分别保留；强调色只对应品牌金色。
@@ -602,10 +632,11 @@ function applyTheme(theme: Theme, tokens: Record<string, string>) {
   for (const [name, value] of Object.entries(values))
     root.style.setProperty(name, value);
   previous = Object.keys(values);
+  root.dataset.puddingPreviewReady = "";
 }
 
 export const renderer: LibraryRenderer = {
-  render,
+  render: (props) => <MessageProvider key={props.entry.id}>{render(props)}</MessageProvider>,
   applyTheme,
   renderScene: (props) => (
     <div className="frame-scene">
@@ -614,7 +645,7 @@ export const renderer: LibraryRenderer = {
         <h1>{props.entry.label}</h1>
         <p>与主程序共用 @pudding/ui；以下操作仅修改预览参数。</p>
       </header>
-      <section>{render(props)}</section>
+      <section><MessageProvider key={props.entry.id}>{render(props)}</MessageProvider></section>
     </div>
   ),
 };

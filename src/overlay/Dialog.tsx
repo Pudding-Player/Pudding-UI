@@ -84,8 +84,9 @@ export function Dialog({
     : snapshot.current;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !present) return;
     const previous = document.activeElement as HTMLElement | null;
+    panel.current?.focus({ preventScroll: true });
     const focusable = () =>
       [
         ...(layer.current?.querySelectorAll<HTMLElement>(
@@ -130,7 +131,7 @@ export function Dialog({
       document.removeEventListener("keydown", onKey);
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, present]);
 
   if (!present) return null;
   return createPortal(

@@ -47,7 +47,7 @@ const entry = (
     ? { basicComponentIds: [...new Set(basics.map(id => "pudding:" + (id.endsWith("-icon") || id === "wordmark" || id === "disclosure-chevron" ? "icon-library" : id)))] }
     : {}),
 });
-const options = [
+const options: Record<string, string>[] = [
   { value: "route", label: "采集路线", description: "使用已保存的路线" },
   { value: "task", label: "快捷任务" },
   { value: "settings", label: "设置" },
@@ -411,6 +411,17 @@ export const catalog: Entry[] = [
     preview: { viewport: { width: 960, height: 720, minWidth: 320 }, scene: false, states: false, highlight: false },
   },
   entry(
+    "message",
+    "MessageProvider",
+    "全局消息",
+    "消息",
+    "overlay/Message.tsx",
+    "顺序显示并自动播报消息，错误提示覆盖当前界面且不改变页面布局。",
+    { content: "连接失败，请重试。", tone: "error" },
+    [text("content", "消息内容"), select("tone", "类型", ["info", "success", "error"])],
+    ["toast", "button", "icon-library"],
+  ),
+  entry(
     "toast",
     "Toast",
     "悬浮提示",
@@ -522,14 +533,14 @@ export const catalog: Entry[] = [
     "对话输入容器",
     "消息",
     "chat/ComposerDeck.tsx",
-    "主程序真实输入卡片，点击留白聚焦输入框。",
+    "生成中输入补充内容时，原位切换发送与停止。",
     { value: "", placeholder: "告诉我你想完成什么", submitted: false },
     [
       text("value", "内容"),
       text("placeholder", "占位文字"),
-      bool("submitted", "已提交"),
+      bool("submitted", "生成中"),
     ],
-    ["composer-field", "button", "composer-action"],
+    ["composer-field", "icon-button", "composer-action"],
   ),
   entry(
     "composer-action",
@@ -537,12 +548,12 @@ export const catalog: Entry[] = [
     "发送与停止按钮",
     "消息",
     "chat/ComposerAction.tsx",
-    "对话输入区的发送和停止操作。",
-    { variant: "send", disabled: false, clicks: 0 },
+    "点击在发送和停止之间切换。",
+    { variant: "send", disabled: false, pending: false },
     [
       select("variant", "操作", ["send", "stop"]),
       bool("disabled", "禁用"),
-      { key: "clicks", label: "点击次数", kind: "number", min: 0 },
+      bool("pending", "处理中"),
     ],
     ["send-icon", "stop-icon"],
   ),

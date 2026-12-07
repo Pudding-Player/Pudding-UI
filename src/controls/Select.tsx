@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckIcon } from "../icons";
 import { DisclosureChevron } from "./DisclosureChevron";
+import { usePresence } from "../motion";
 import styles from "./Select.module.css";
 import { useT } from "../i18n";
 
@@ -75,9 +76,15 @@ export function Select({
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const footerButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [cursor, setCursor] = useState(0);
   const [placement, setPlacement] = useState<Placement>();
+  const expanded = open && !disabled && options.length > 0;
+  const present = usePresence(expanded && placement != null, menu, {
+    y: placement?.bottom !== undefined ? 4 : -4,
+  });
   /** 只有键盘改焦点时才把选项滚进视口。 */
   const fromKey = useRef(false);
   /** 打开时定下的上下方向。 */
@@ -107,8 +114,8 @@ export function Select({
 
   // 绘制前算好摆位。
   useLayoutEffect(() => {
-    if (!open) {
-      setPlacement(undefined);
+    if (!expanded) {
+      if (open) setOpen(false);
       side.current = undefined;
       return;
     }
@@ -167,31 +174,33 @@ export function Select({
       }
       const flip = side.current === "above";
       const available = flip ? above : below;
-      const floor = boundary ? 0 : 120;
       const next: Placement = {
         left,
         ...(flip
           ? { bottom: window.innerHeight - anchor.top + GAP }
           : { top: anchor.bottom + GAP }),
         width,
-        maxHeight: Math.max(floor, Math.min(300, available)),
+        maxHeight: Math.max(0, Math.min(300, available)),
       };
       setPlacement((current) =>
         samePlacement(current, next) ? current : next,
       );
     };
     place();
+    const observer = new ResizeObserver(() => place());
+    if (trigger.current) observer.observe(trigger.current);
     window.addEventListener("resize", place);
     // 页面滚动时跟随重算。
     window.addEventListener("scroll", place, true);
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
+      observer.disconnect();
     };
-  }, [open, roomy]);
+  }, [expanded, open, roomy]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!expanded) return;
     const dismiss = (event: Event) => {
       if (
         !menu.current?.contains(event.target as Node) &&
@@ -200,15 +209,19 @@ export function Select({
         setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape" || !trigger.current?.closest(".sd-dialog-layer, body")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      trigger.current.focus({ preventScroll: true });
     };
     document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("keydown", escape);
+    document.addEventListener("keydown", escape, true);
     return () => {
       document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("keydown", escape);
+      document.removeEventListener("keydown", escape, true);
     };
-  }, [open]);
+  }, [expanded]);
 
   useLayoutEffect(() => {
     if (!open) {
@@ -216,22 +229,22 @@ export function Select({
       fromKey.current = false;
       return;
     }
-    if (revealed.current || !menu.current) return;
+    if (revealed.current || !list.current) return;
     revealed.current = true;
-    revealOption(menu.current, cursor);
+    revealOption(list.current, cursor);
   }, [open, placement]);
 
   useLayoutEffect(() => {
-    if (!open || !fromKey.current || !menu.current) return;
+    if (!open || !fromKey.current || !list.current) return;
     fromKey.current = false;
-    revealOption(menu.current, cursor);
+    revealOption(list.current, cursor);
   }, [cursor, open]);
 
   return (
     <div
       className={styles["select-root"]}
       data-ui="select-root"
-      data-open={open}
+      data-open={expanded}
     >
       <button
         ref={trigger}
@@ -240,14 +253,19 @@ export function Select({
         data-ui="select-trigger"
         role="combobox"
         aria-label={label}
-        aria-expanded={open}
-        aria-controls={open ? id : undefined}
+        aria-expanded={expanded}
+        aria-controls={expanded ? id : undefined}
         aria-haspopup="listbox"
-        aria-activedescendant={open ? `${id}-${cursor}` : undefined}
+        aria-activedescendant={expanded ? `${id}-${cursor}` : undefined}
         data-empty={selected ? undefined : "true"}
         disabled={disabled || !options.length}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={(event) => {
+          if (event.key === "Tab" && !event.shiftKey && expanded && footerButton.current) {
+            event.preventDefault();
+            footerButton.current.focus();
+            return;
+          }
           if (
             [
               "ArrowDown",
@@ -260,6 +278,7 @@ export function Select({
             ].includes(event.key)
           )
             event.preventDefault();
+          if (event.key === "Escape" && expanded) event.stopPropagation();
           if (event.key === "Escape" || event.key === "Tab") setOpen(false);
           else if (event.key === "Enter" || event.key === " ")
             open ? choose(cursor) : show();
@@ -286,18 +305,18 @@ export function Select({
         <span>
           {selected?.label ?? placeholder ?? t.controls.selectPlaceholder}
         </span>
-        <DisclosureChevron expanded={open} />
+        <DisclosureChevron expanded={expanded} />
       </button>
-      {open &&
+      {present &&
         placement &&
         createPortal(
           <div
             ref={menu}
-            id={id}
             className={styles["select-menu"]}
             data-ui="select-menu"
-            role="listbox"
-            aria-label={label}
+            data-side={placement.bottom === undefined ? "below" : "above"}
+            inert={!expanded}
+            aria-hidden={!expanded}
             style={{
               left: placement.left,
               top: placement.top,
@@ -306,32 +325,47 @@ export function Select({
               maxHeight: placement.maxHeight,
             }}
           >
-            {options.map((option, index) => (
-              <div
-                key={option.value}
-                id={`${id}-${index}`}
-                data-index={index}
-                role="option"
-                data-ui="select-option"
-                aria-selected={value === option.value}
-                className={`${styles["select-option"]} ${cursor === index ? styles["is-focused"] : ""}`}
-                onPointerMove={() => setCursor(index)}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => choose(index)}
-              >
-                <span>
-                  <strong>{option.label}</strong>
-                  {option.description && <small>{option.description}</small>}
-                </span>
-                {value === option.value && (
-                  <CheckIcon className="button-icon" />
-                )}
-              </div>
-            ))}
+            <div
+              ref={list}
+              id={id}
+              className={styles["select-options"]}
+              role="listbox"
+              aria-label={label}
+            >
+              {options.map((option, index) => (
+                <div
+                  key={option.value}
+                  id={`${id}-${index}`}
+                  data-index={index}
+                  role="option"
+                  data-ui="select-option"
+                  aria-selected={value === option.value}
+                  className={`${styles["select-option"]} ${cursor === index ? styles["is-focused"] : ""}`}
+                  onPointerMove={() => setCursor(index)}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(index)}
+                >
+                  <span>
+                    <strong>{option.label}</strong>
+                    {option.description && <small>{option.description}</small>}
+                  </span>
+                  {value === option.value && <CheckIcon className="button-icon" />}
+                </div>
+              ))}
+            </div>
             {footer && (
               <button
+                ref={footerButton}
                 type="button"
                 className={styles["select-footer"]}
+                onKeyDown={(event) => {
+                  if (event.key !== "Tab" || !event.shiftKey) return;
+                  event.preventDefault();
+                  trigger.current?.focus();
+                }}
+                onBlur={(event) => {
+                  if (event.relatedTarget !== trigger.current) setOpen(false);
+                }}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
                   setOpen(false);
@@ -343,7 +377,7 @@ export function Select({
               </button>
             )}
           </div>,
-          document.body,
+          trigger.current?.closest(".sd-dialog-layer") ?? document.body,
         )}
     </div>
   );

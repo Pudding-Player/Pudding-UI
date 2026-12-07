@@ -1,61 +1,105 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Button, IconButton } from "../Button";
+import { AlertIcon, CheckIcon, CloseIcon } from "../icons";
+import { useT } from "../i18n";
+import { usePresence } from "../motion";
 import "./Toast.css";
 
-/**
- * 悬浮提示。到时自动消失，点击立即消失；`duration` 为 0 表示一直留到用户处理。
- */
+export type ToastTone = "info" | "success" | "error";
+export type ToastAction = { label: string; onAction(): void };
+
+/** 脱离页面布局，在弹窗上方显示。关闭时保留最后一条内容直至退场完成。 */
 export function Toast({
   message,
   onDismiss,
+  open = true,
   duration = 4000,
   action,
+  tone = "info",
+  revision,
+  announce = true,
 }: {
   message: string;
   onDismiss(): void;
+  open?: boolean;
   duration?: number;
-  /** 需要用户执行明确动作（例如重连）时给出的按钮。 */
-  action?: { label: string; onAction(): void };
+  action?: ToastAction;
+  tone?: ToastTone;
+  revision?: number;
+  announce?: boolean;
 }) {
-  // 回调存进 ref，计时器不受重新渲染影响。
+  const t = useT();
   const dismiss = useRef(onDismiss);
   dismiss.current = onDismiss;
   const host = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  const present = usePresence(open, host, { y: -8, scale: 1, duration: 220 });
+  const snapshot = useRef({ message, action, tone });
+  useLayoutEffect(() => {
+    if (open) snapshot.current = { message, action, tone };
+  }, [open, message, action, tone]);
+  const content = open ? { message, action, tone } : snapshot.current;
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  useLayoutEffect(() => {
+    if (!present) return;
     const element = host.current;
     if (!element) return;
     element.showPopover?.();
     return () => {
       if (element.matches(":popover-open")) element.hidePopover?.();
     };
-  }, []);
+  }, [present]);
   useEffect(() => {
-    if (duration <= 0) return;
+    if (!open) {
+      setHovered(false);
+      setFocused(false);
+    }
+  }, [open]);
+  useEffect(() => {
+    if (!open || duration <= 0 || hovered || focused) return;
     const timer = setTimeout(() => dismiss.current(), duration);
     return () => clearTimeout(timer);
-  }, [message, duration]);
-  return (
+  }, [open, message, duration, revision, hovered, focused]);
+
+  if (!present) return null;
+  return createPortal(
     <div
       ref={host}
-      // 模态 <dialog> 位于顶层，用 popover 才能浮在它上面。
       popover="manual"
       className="toast"
-      role="alert"
-      onClick={() => dismiss.current()}
+      data-tone={content.tone}
+      data-visible={open}
+      inert={!open}
+      role={announce ? (content.tone === "error" ? "alert" : "status") : undefined}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
     >
-      <span className="toast-message">{message}</span>
-      {action && (
-        <button
-          className="toast-action"
-          onClick={(event) => {
-            // 动作按钮自己处理，不触发整条的点击关闭。
-            event.stopPropagation();
-            action.onAction();
-            dismiss.current();
-          }}
-        >
-          {action.label}
-        </button>
+      {content.tone === "error" && <AlertIcon className="toast-icon" />}
+      {content.tone === "success" && <CheckIcon className="toast-icon" />}
+      <span className="toast-message">{content.message}</span>
+      {content.action && (
+        <Button type="button" variant="secondary" className="toast-action" onClick={() => {
+          dismiss.current();
+          content.action?.onAction();
+        }}>
+          {content.action.label}
+        </Button>
       )}
-    </div>
+      <IconButton
+        type="button"
+        className="toast-close"
+        aria-label={t.common.close}
+        onClick={() => dismiss.current()}
+      >
+        <CloseIcon className="button-icon" />
+      </IconButton>
+    </div>,
+    document.body,
   );
 }

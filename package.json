@@ -15,6 +15,7 @@
     "dist/**/*.d.ts",
     "dist/**/*.css",
     "dist/**/*.png",
+    "dist/**/*.svg",
     "dist/**/*.woff2",
     "dist/fonts/OFL.txt",
     "preview/*.ts",

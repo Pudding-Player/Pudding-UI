@@ -3,6 +3,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
+  flex: none;
   border-radius: 50%;
   padding: 0;
   background: var(--solid);
@@ -14,9 +15,58 @@
   opacity: 0.22;
 }
 
-.send-action[data-stopping="true"] {
+.send-action:is([data-stopping="true"], [data-pending="true"]) {
   cursor: wait;
   opacity: 0.7;
+}
+
+.composer-action-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.composer-action-symbol,
+.composer-action-progress {
+  grid-area: 1 / 1;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+.composer-action-symbol {
+  width: 100%;
+  height: 100%;
+}
+
+.composer-action-symbol path {
+  transition: d var(--motion-fast) var(--ease-enter);
+}
+
+.composer-action-progress {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: composer-action-spin 650ms linear infinite paused;
+}
+
+.send-action[data-pending="true"] .composer-action-symbol {
+  opacity: 0;
+}
+
+.send-action[data-pending="true"] .composer-action-progress {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes composer-action-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .send-action .activity-spinner {

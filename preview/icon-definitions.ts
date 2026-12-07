@@ -21,6 +21,10 @@ export const iconDefinitions: {
   ["play", "Play", "运行"], ["tool", "Tool", "工具"],
   ["panel", "Panel", "面板"], ["trash", "Trash", "删除"],
   ["edit", "Edit", "编辑"],
+  ["grip", "Grip", "拖动"],
+  ["power", "Power", "退出"],
+  ["eye", "Eye", "显示"],
+  ["eye-off", "EyeOff", "隐藏"],
 ].map(([id, name, label]) => {
   const exportName = (name + "Icon") as keyof typeof Icons;
   return { id: id!, name: exportName, label: label! };

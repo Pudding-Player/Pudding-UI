@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { composerShapes } from "./composer-shapes";
 
 /** A 24 px family with rounded silhouettes and matching soft stroke terminals. */
 type IconProps = { className?: string };
@@ -121,7 +122,7 @@ export function PlusIcon(p: IconProps) {
 
 export function SendIcon(p: IconProps) {
   return <Svg {...p}>
-    <path d="M12 20V5.5m-5.5 5 4.4-4.4q1.1-1.1 2.2 0l4.4 4.4" />
+    <path d={composerShapes.send} fill="currentColor" stroke="none" />
   </Svg>;
 }
 
@@ -132,7 +133,7 @@ export function RefreshIcon(p: IconProps) {
 }
 
 export function StopIcon(p: IconProps) {
-  return <Svg {...p}><rect x="6.5" y="6.5" width="11" height="11" rx="3.2" /></Svg>;
+  return <Svg {...p}><path d={composerShapes.stop} fill="currentColor" stroke="none" /></Svg>;
 }
 
 export function AlertIcon(p: IconProps) {
@@ -158,6 +159,29 @@ export function MoreIcon(p: IconProps) {
     <circle cx="12" cy="5.5" r="1.4" fill="currentColor" stroke="none" />
     <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
     <circle cx="12" cy="18.5" r="1.4" fill="currentColor" stroke="none" />
+  </Svg>;
+}
+
+export function GripIcon(p: IconProps) {
+  return <Svg {...p}>
+    {[6, 12, 18].map((y) => <path key={y} d={`M9 ${y}h.01m6 0h.01`} strokeWidth="2.5" />)}
+  </Svg>;
+}
+
+export function PowerIcon(p: IconProps) {
+  return <Svg {...p}><path d="M12 3.5v8m-5-5a7.7 7.7 0 1 0 10 0" /></Svg>;
+}
+
+export function EyeIcon(p: IconProps) {
+  return <Svg {...p}>
+    <path d="M3.4 11.4C5.5 8 8.4 6 12 6s6.5 2 8.6 5.4a1 1 0 0 1 0 1.2C18.5 16 15.6 18 12 18s-6.5-2-8.6-5.4a1 1 0 0 1 0-1.2Z" />
+    <circle cx="12" cy="12" r="2.6" />
+  </Svg>;
+}
+
+export function EyeOffIcon(p: IconProps) {
+  return <Svg {...p}>
+    <path d="M4.5 4.5l15 15M10 6.2a10 10 0 0 1 2-.2c3.6 0 6.5 2 8.6 5.4a1 1 0 0 1 0 1.2 13 13 0 0 1-2.4 2.8M6.5 8.4a14 14 0 0 0-3.1 3 1 1 0 0 0 0 1.2C5.5 16 8.4 18 12 18a9.5 9.5 0 0 0 3.5-.7m-5.8-6.1a2.6 2.6 0 0 0 3.1 3.1" />
   </Svg>;
 }
 

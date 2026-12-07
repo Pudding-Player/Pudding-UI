@@ -7,9 +7,11 @@ export type ThemeOrigin = { x: number; y: number };
 export function ThemeSwitch({
   theme,
   onChange,
+  role = "switch",
 }: {
   theme: ThemeId;
   onChange(next: ThemeId, origin: ThemeOrigin): void | Promise<void>;
+  role?: "switch" | "menuitemcheckbox";
 }) {
   const t = useT();
   const dark = theme === "dark";
@@ -21,7 +23,7 @@ export function ThemeSwitch({
     <button
       type="button"
       className={`app-theme-switch${dark ? " is-dark" : ""}`}
-      role="switch"
+      role={role}
       aria-checked={dark}
       aria-label={t.settings.theme}
       onClick={(event) => {

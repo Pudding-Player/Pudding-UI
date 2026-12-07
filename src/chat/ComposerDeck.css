@@ -13,3 +13,9 @@
 .sd-composer-deck:focus-within {
   border-color: var(--border-strong);
 }
+
+/* 对齐加号的可见笔画与输入文字，保留操作行的按钮位。 */
+.sd-composer-deck .sd-composer-leading-action {
+  position: relative;
+  inset-inline-start: -9.5px;
+}

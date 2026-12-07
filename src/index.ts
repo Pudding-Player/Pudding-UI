@@ -27,6 +27,7 @@ export { ConfirmDialog } from "./overlay/ConfirmDialog";
 export { Dialog } from "./overlay/Dialog";
 export { Guide, type GuideProps, type GuideStep } from "./overlay/Guide";
 export { Toast } from "./overlay/Toast";
+export { ErrorDetailsButton, MessageHost, MessageProvider, useErrorMessage, useMessage } from "./overlay/Message";
 export { ComposerDeck } from "./chat/ComposerDeck";
 export { ComposerAction } from "./chat/ComposerAction";
 export { ComposerField } from "./chat/ComposerField";

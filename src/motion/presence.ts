@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -23,6 +22,16 @@ export function usePresence(
   const previous = useRef<HTMLElement | null>(null);
   const previousContent = useRef<HTMLElement | null>(null);
   const { y = 5, scale = 0.985, content, duration = 240 } = options;
+  useLayoutEffect(
+    () => () => {
+      generation.current++;
+      cancelVisual(previous.current);
+      cancelVisual(previousContent.current);
+      previous.current = null;
+      previousContent.current = null;
+    },
+    [ref, content],
+  );
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) {
@@ -78,14 +87,6 @@ export function usePresence(
       },
     );
   }, [open, ref, content, y, scale, duration]);
-  useEffect(
-    () => () => {
-      generation.current++;
-      cancelVisual(previous.current);
-      cancelVisual(previousContent.current);
-    },
-    [ref, content],
-  );
   return present;
 }
 

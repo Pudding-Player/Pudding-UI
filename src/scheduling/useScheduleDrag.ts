@@ -23,13 +23,16 @@ function paintShape(
   width: number,
   height: number,
   progress: number,
+  discardProgress = 0,
 ) {
+  const discard = Math.max(0, Math.min(1, discardProgress));
   node.style.width = String(width) + "px";
   node.style.height = String(height) + "px";
   node.style.setProperty(
     "--schedule-drag-morph",
-    String(Math.max(0, Math.min(1, progress))),
+    String(Math.max(0, Math.min(1, progress)) * (1 - discard)),
   );
+  node.style.setProperty("--schedule-discard-progress", String(discard));
 }
 const translate = (x: number, y: number) =>
   "translate3d(" + x + "px," + y + "px,0)";
@@ -81,6 +84,7 @@ export function useScheduleDrag<Binding>(
     height: number;
     descriptionHeight: number;
     morph: Channel;
+    discardShape: Channel;
     drawnAt: number;
     widthVelocity: number;
     heightVelocity: number;
@@ -201,10 +205,6 @@ export function useScheduleDrag<Binding>(
           ? (rows[0]?.width ??
             box.width - (list.offsetWidth - list.clientWidth))
           : drag.width;
-      list.style.setProperty(
-        "--schedule-placeholder-height",
-        String(rowHeight) + "px",
-      );
       const scrollTarget = (element: HTMLElement, rect: DOMRect) => {
         if (
           !allowScroll ||
@@ -234,6 +234,9 @@ export function useScheduleDrag<Binding>(
         (drag.source.kind === "library" && lib && libBox
           ? scrollTarget(lib, libBox)
           : null);
+      const placeholderHeight = rowHeight + "px";
+      if (list.style.getPropertyValue("--schedule-placeholder-height") !== placeholderHeight)
+        list.style.setProperty("--schedule-placeholder-height", placeholderHeight);
       const now = performance.now(),
         dt = Math.max(0.001, Math.min(0.05, (now - drag.drawnAt) / 1000));
       drag.drawnAt = now;
@@ -245,25 +248,42 @@ export function useScheduleDrag<Binding>(
             ? Math.max(0, Math.min(1, (drag.startX - drag.x) / journey))
             : 0;
       advance(drag.morph, targetMorph, dt);
+      const discardTarget = drag.discard ? 1 : 0;
+      advance(drag.discardShape, discardTarget, dt);
       drag.morph.value = Math.max(0, Math.min(1, drag.morph.value));
       const progress = drag.morph.value;
-      const width = drag.width + (rowWidth - drag.width) * progress;
-      const height = drag.height + (rowHeight - drag.height) * progress;
+      const normalWidth = drag.width + (rowWidth - drag.width) * progress;
+      const edgeInset = 8;
+      const discardCardWidth = Math.min(
+        normalWidth,
+        280,
+        (panelBox?.width || 296) - 2 * edgeInset,
+        window.innerWidth - 2 * edgeInset,
+      );
+      const discardProgress = Math.max(0, Math.min(1, drag.discardShape.value));
+      const width = normalWidth + (discardCardWidth - normalWidth) * discardProgress;
+      const normalHeight = drag.height + (rowHeight - drag.height) * progress;
+      const height = normalHeight + (84 - normalHeight) * discardProgress;
       const freeX = drag.x - (width * drag.offsetX) / drag.width;
       const freeY = drag.y - (height * drag.offsetY) / drag.height;
-      // 拖影位置只由指针和拾取点决定；投影位置只用于列表让位与松手落位。
-      const x = freeX,
-        y = freeY;
+      // 移除卡片靠近窗口右缘时向内收齐，指针留在标题一行。
+      const cardX = Math.max(edgeInset, Math.min(freeX, window.innerWidth - width - edgeInset));
+      const cardY = drag.y - 27;
+      const x = freeX + (cardX - freeX) * discardProgress;
+      const y = freeY + (cardY - freeY) * discardProgress;
       drag.widthVelocity = (width - drag.renderedWidth) / dt;
       drag.heightVelocity = (height - drag.renderedHeight) / dt;
       drag.renderedWidth = width;
       drag.renderedHeight = height;
       if (ghost.current) {
-        paintShape(ghost.current, width, height, progress);
+        paintShape(ghost.current, width, height, progress, discardProgress);
         ghost.current.style.transform = translate(x, y);
-        ghost.current.dataset.dropAction = drag.discard ? "discard" : "";
+        const dropAction = drag.discard ? "discard" : "";
+        if (ghost.current.dataset.dropAction !== dropAction)
+          ghost.current.dataset.dropAction = dropAction;
         const order = ghost.current.querySelector(".schedule-drag-order");
-        if (order && index !== null) order.textContent = String(index + 1);
+        if (order && index !== null && order.textContent !== String(index + 1))
+          order.textContent = String(index + 1);
       }
       if (dropZone.current !== region)
         dropZone.current?.removeAttribute("data-drop-action");
@@ -277,7 +297,9 @@ export function useScheduleDrag<Binding>(
       if (scrolling) scrolling.element.scrollTop = scrolling.top;
       const unsettled =
         Math.abs(drag.morph.value - targetMorph) > 0.0005 ||
-        Math.abs(drag.morph.velocity) > 0.01;
+        Math.abs(drag.morph.velocity) > 0.01 ||
+        Math.abs(drag.discardShape.value - discardTarget) > 0.001 ||
+        Math.abs(drag.discardShape.velocity) > 0.02;
       drag.frame =
         scrolling || changed || unsettled
           ? requestAnimationFrame(() => draw(true))
@@ -292,12 +314,19 @@ export function useScheduleDrag<Binding>(
         !drag.active &&
         Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 4
       ) {
+        document.documentElement.dataset.sdDragging = "schedule";
+        // 指针按下由拖动接管，浏览器不会自动清掉原来在左侧的焦点。
+        const focused = document.activeElement;
+        if (
+          focused instanceof HTMLElement &&
+          queue.current?.closest(".schedule-settings")?.contains(focused)
+        )
+          focused.blur();
         drag.active = true;
-        setPresentation({
+        flushSync(() => setPresentation({
           source: drag.source,
           overIndex: drag.source.kind === "entry" ? drag.sourceIndex : null,
-        });
-        document.documentElement.dataset.sdDragging = "schedule";
+        }));
       }
       if (drag.active) {
         event.preventDefault();
@@ -339,14 +368,6 @@ export function useScheduleDrag<Binding>(
           ...(landingKey ? { landingKey } : {}),
         });
       });
-      // 指针拖回任务库后清除左侧残留焦点，不再聚焦列表容器。
-      const focused = document.activeElement;
-      if (
-        discarded &&
-        focused instanceof HTMLElement &&
-        queue.current?.contains(focused)
-      )
-        focused.blur();
       clearDragging();
       const current = ++generation.current;
       const complete = () => {
@@ -398,6 +419,7 @@ export function useScheduleDrag<Binding>(
         const width = { value: start.width, velocity: drag.widthVelocity };
         const height = { value: start.height, velocity: drag.heightVelocity };
         const morph = { ...drag.morph };
+        const discardShape = { ...drag.discardShape };
         const targetWidth = rect?.width ?? start.width,
           targetHeight = rect?.height ?? start.height;
         const order = node.querySelector(".schedule-drag-order");
@@ -412,12 +434,14 @@ export function useScheduleDrag<Binding>(
             advance(width, targetWidth, dt);
             advance(height, targetHeight, dt);
             advance(morph, goal, dt);
-            paintShape(node, width.value, height.value, morph.value);
+            advance(discardShape, 0, dt);
+            paintShape(node, width.value, height.value, morph.value, discardShape.value);
             if (
               Math.abs(width.value - targetWidth) +
                 Math.abs(height.value - targetHeight) <
                 0.05 &&
               Math.abs(morph.value - goal) < 0.0005 &&
+              Math.abs(discardShape.value) < 0.001 &&
               Math.abs(width.velocity) + Math.abs(height.velocity) < 1
             ) {
               paintShape(node, targetWidth, targetHeight, goal);
@@ -540,6 +564,7 @@ export function useScheduleDrag<Binding>(
           ?.querySelector("p")
           ?.getBoundingClientRect().height ?? 0,
       morph: { value: next.kind === "entry" ? 1 : 0, velocity: 0 },
+      discardShape: { value: 0, velocity: 0 },
       drawnAt: performance.now(),
       widthVelocity: 0,
       heightVelocity: 0,

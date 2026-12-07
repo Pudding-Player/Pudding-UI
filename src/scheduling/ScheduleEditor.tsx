@@ -7,7 +7,7 @@ import { Dialog } from "../overlay/Dialog";
 import { ConfirmDialog } from "../overlay/ConfirmDialog";
 import { useMessage } from "../overlay/Message";
 import { SlidingTabs } from "../controls/SlidingTabs";
-import { CalendarIcon, CloseIcon, PlusIcon } from "../icons";
+import { CalendarIcon, CloseIcon, GripIcon, PlusIcon } from "../icons";
 import { useFlipList, usePresence, motionDisabled, motionDuration } from "../motion";
 import {
   scheduleTime,
@@ -807,7 +807,7 @@ export function ScheduleEditor<Binding>({
               <div
                 className="schedule-queue"
                 ref={queue}
-                tabIndex={-1}
+                role="group"
                 aria-label="执行任务列表"
               >
                 {entries.length ? (
@@ -877,7 +877,7 @@ export function ScheduleEditor<Binding>({
                             );
                           }}
                         >
-                          ⠿
+                          <GripIcon />
                         </button>
                         <span className="schedule-order">
                           {projectedIndex(index) +
@@ -974,10 +974,9 @@ export function ScheduleEditor<Binding>({
                       undefined
                     }
                     key={action.id}
-                    role="button"
-                    tabIndex={action.available ? 0 : -1}
-                    aria-disabled={!action.available || entries.length >= 32}
-                    aria-label={`添加 ${action.title}`}
+                    role="group"
+                    data-unavailable={!action.available || entries.length >= 32 || undefined}
+                    aria-label={action.title}
                     onPointerDown={(event) => {
                       if (
                         action.available &&
@@ -986,19 +985,9 @@ export function ScheduleEditor<Binding>({
                       )
                         drag.start(event, { kind: "library", action });
                     }}
-                    onKeyDown={(event) => {
-                      if (event.target !== event.currentTarget) return;
-                      if (
-                        (event.key === "Enter" || event.key === " ") &&
-                        action.available
-                      ) {
-                        event.preventDefault();
-                        add(action);
-                      }
-                    }}
                   >
                     <span className="schedule-library-grip" aria-hidden="true">
-                      ⠿
+                      <GripIcon />
                     </span>
                     <div className="schedule-library-body">
                       <strong>{action.title}</strong>
@@ -1039,7 +1028,7 @@ export function ScheduleEditor<Binding>({
                 className="schedule-drag-ghost"
                 aria-hidden="true"
               >
-                <span className="schedule-drag-grip">⠿</span>
+                <span className="schedule-drag-grip"><GripIcon /></span>
                 <span className="schedule-drag-order">1</span>
                 <div className="schedule-drag-copy">
                   <span className="schedule-drag-title">
@@ -1052,12 +1041,12 @@ export function ScheduleEditor<Binding>({
                       ? drag.source.action.content
                       : ""}
                   </p>
+                  <span className="schedule-drag-discard">松手移除</span>
                 </div>
                 <span className="schedule-drag-action">
                   <PlusIcon className="schedule-drag-add" />
                   <CloseIcon className="schedule-drag-remove" />
                 </span>
-                <span className="schedule-drag-discard">松手移除</span>
               </div>
             </>,
             queue.current?.closest(".sd-dialog-layer") ?? document.body,

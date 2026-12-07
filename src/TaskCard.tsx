@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 
 import { MoreIcon, PinIcon } from "./icons";
 import { usePresence } from "./motion";
+import { ErrorDetailsButton } from "./overlay/Message";
 import "./task-card.css";
 import { useT } from "./i18n";
 
@@ -84,6 +85,10 @@ export function TaskCard<T extends TaskCardData>({
     applications ?? (task.shortcut ? [task.shortcut.applicationName] : []);
   const targetNames =
     targets ?? (task.shortcut ? [task.shortcut.targetName] : []);
+  const problem = [
+    task.issue && (issueText || task.issue),
+    !running && activeRun?.error && (runErrorText || activeRun.error),
+  ].filter(Boolean).join("\n");
   useLayoutEffect(() => {
     const node = panel.current;
     const trigger = container.current?.querySelector("button");
@@ -150,6 +155,8 @@ export function TaskCard<T extends TaskCardData>({
   return (
     <article
       className="task-card list-item"
+      data-sd-slot=""
+      data-sd-id={task.id}
       data-state={task.state}
       data-running={running}
       data-openable={openable || undefined}
@@ -190,6 +197,7 @@ export function TaskCard<T extends TaskCardData>({
             <PinIcon />
           </span>
         )}
+        {problem && <ErrorDetailsButton error={problem} />}
         <div className="task-card-menu" ref={container}>
           <IconButton
             aria-label={`${task.name} 的更多操作`}
@@ -347,6 +355,7 @@ export function TaskCard<T extends TaskCardData>({
         )}
         <Button
           variant="primary"
+          aria-busy={busy || undefined}
           disabled={
             busy ||
             task.state === "deleted" ||
@@ -354,21 +363,13 @@ export function TaskCard<T extends TaskCardData>({
           }
           onClick={running ? () => actions.stop?.(task) : primary}
         >
-          {busy
-            ? "正在处理"
-            : running
-              ? activeRun?.state === "cancelling"
-                ? "正在停止"
-                : "停止"
-              : task.actionLabel || t.taskCard.open}
+          {running
+            ? activeRun?.state === "cancelling"
+              ? "正在停止"
+              : "停止"
+            : task.actionLabel || t.taskCard.open}
         </Button>
       </div>
-      {task.issue && (
-        <p className="task-card-issue">{issueText ?? task.issue}</p>
-      )}
-      {!running && activeRun?.error && (
-        <p className="task-card-issue">{runErrorText ?? activeRun.error}</p>
-      )}
     </article>
   );
 }

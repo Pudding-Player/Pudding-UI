@@ -19,7 +19,9 @@ export function Button({
       className={[`${variant}-action`, className].filter(Boolean).join(" ")}
       data-liquid-control={primary ? "" : undefined}
     >
-      {primary && <LiquidFill interactive={!props.disabled} />}
+      {primary && (
+        <LiquidFill interactive={!props.disabled || String(props["aria-busy"]) === "true"} />
+      )}
       {children}
     </button>
   );

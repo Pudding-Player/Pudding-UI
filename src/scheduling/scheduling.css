@@ -550,9 +550,11 @@
   overflow: hidden;
   visibility: hidden;
 }
-:root[data-sd-dragging="schedule"]
-  :is(.schedule-drag-handle, .schedule-library-row):focus-visible {
+:root[data-sd-dragging="schedule"] .schedule-drag-handle:focus-visible {
   outline: none;
+}
+:root[data-sd-dragging="schedule"] .schedule-day-interval input {
+  transition-property: none;
 }
 .schedule-queue-row[data-landing] {
   opacity: 0;
@@ -573,6 +575,14 @@
   padding: 0 2px;
   touch-action: none;
   flex: none;
+}
+
+.schedule-drag-handle > svg,
+.schedule-library-grip > svg,
+.schedule-drag-grip > svg {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 .schedule-order {
   font-size: 14px;
@@ -649,12 +659,9 @@
   flex: none;
   overflow: hidden;
 }
-.schedule-library-row[aria-disabled="true"] {
+.schedule-library-row[data-unavailable] {
   cursor: default;
   opacity: 0.6;
-}
-.schedule-library-list .schedule-library-row[role="button"]:active {
-  scale: 1;
 }
 .schedule-library-grip {
   font-size: 18px;
@@ -744,6 +751,7 @@
 /* 同一个拖动项由任务库外观连续收敛为执行行，不另造浮动气泡。 */
 .schedule-drag-ghost {
   --schedule-drag-morph: 0;
+  --schedule-discard-progress: 0;
   --schedule-drag-description-height: 0px;
   position: fixed;
   left: 0;
@@ -819,6 +827,9 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+.schedule-drag-description:empty {
+  display: none;
+}
 .schedule-drag-action {
   position: relative;
   align-self: stretch;
@@ -843,32 +854,24 @@
 .schedule-drag-add {
   width: 22px;
   height: 22px;
-  opacity: calc(1 - var(--schedule-drag-morph));
+  opacity: calc(1 - min(1, var(--schedule-drag-morph) + var(--schedule-discard-progress)));
   transform: translateX(0.5px);
 }
 .schedule-drag-remove {
   width: 14px;
   height: 14px;
-  opacity: var(--schedule-drag-morph);
+  opacity: min(1, var(--schedule-drag-morph) + var(--schedule-discard-progress));
 }
 .schedule-drag-discard {
-  display: none;
-  flex: none;
-  order: -1;
-  margin-right: 12px;
+  display: block;
+  height: calc(22px * var(--schedule-discard-progress));
+  margin-top: calc(4px * var(--schedule-discard-progress));
+  line-height: 22px;
+  opacity: var(--schedule-discard-progress);
+  overflow: hidden;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 14px;
-}
-.schedule-drag-ghost[data-drop-action="discard"] .schedule-drag-discard {
-  display: block;
-}
-@media (max-width: 420px) {
-  .schedule-drag-ghost[data-drop-action="discard"] .schedule-drag-title {
-    display: none;
-  }
-  .schedule-drag-ghost[data-drop-action="discard"] .schedule-drag-discard {
-    margin-right: 0;
-  }
 }
 .schedule-dialog .schedule-mobile-tabs,
 .schedule-dialog .schedule-mobile-add {

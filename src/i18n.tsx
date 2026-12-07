@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 export const defaultUiText = {
-  common: { close: "关闭", cancel: "取消" },
+  common: { close: "关闭", cancel: "取消", errorDetails: "查看问题" },
   controls: { selectPlaceholder: "请选择" },
   settings: { theme: "主题", themeDark: "黑夜", themeLight: "白昼" },
   taskCard: {

@@ -7,7 +7,6 @@ import {
   ScheduleTimeField,
   Toast,
 } from "@pudding/ui";
-import { MessageHost } from "@pudding/ui/overlay/Message";
 import type {
   ScheduleAction,
   ScheduleInput,
@@ -184,7 +183,6 @@ export function ScheduleEditorDemo({
         onClose={onClose}
         onSave={async (input) => setSaved(input)}
       />
-      <MessageHost />
       {saved && (
         <Toast
           message={`已保存「${saved.name}」`}
@@ -243,7 +241,6 @@ export function SchedulingPreview({
           />
         )}
       </div>
-      <MessageHost />
     </>
   );
 }

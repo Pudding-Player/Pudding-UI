@@ -5,7 +5,7 @@ import {
   Radio, RunningCountBadge, SearchField, Select, SettingRow, SlidingTabs,
   Switch, TaskCard, TextField, Toast, ScheduleDateField, ScheduleTimeField,
 } from "@pudding/ui";
-import { HistoryIcon, PlayIcon, PlusIcon, SendIcon, SettingsIcon, StopIcon } from "@pudding/ui/icons";
+import { HistoryIcon, PlayIcon, PlusIcon, SettingsIcon } from "@pudding/ui/icons";
 import "./component-gallery.css";
 import { ScheduleEditorDemo, ScheduleCardDemo } from "./SchedulingPreview";
 
@@ -19,6 +19,8 @@ export function ComponentGallery() {
   const [name, setName] = useState("每日采集");
   const [software, setSoftware] = useState("bgi");
   const [message, setMessage] = useState("");
+  const [composerRunning, setComposerRunning] = useState(false);
+  const stopComposer = composerRunning && !message.trim();
   const [dialog, setDialog] = useState(false);
   const [toast, setToast] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -38,8 +40,6 @@ export function ComponentGallery() {
           <Button variant="primary" disabled>处理中</Button>
           <IconButton aria-label="添加" onClick={() => setDialog(true)}><PlusIcon className="button-icon" /></IconButton>
           <IconButton aria-label="设置" onClick={() => setDialog(true)}><SettingsIcon className="button-icon" /></IconButton>
-          <ComposerAction aria-label="发送" onClick={() => setToast(true)}><SendIcon className="button-icon" /></ComposerAction>
-          <ComposerAction aria-label="停止" onClick={() => setToast(true)}><StopIcon className="button-icon" /></ComposerAction>
         </div>
       </section>
       <section aria-label="选择控件">
@@ -100,8 +100,23 @@ export function ComponentGallery() {
         <ComposerDeck>
           <ComposerField value={message} onChange={event => setMessage(event.target.value)} placeholder="告诉我你想完成什么" />
           <div className="gallery-composer-actions">
-            <Button variant="subtle" onClick={() => setDialog(true)}>选择任务</Button>
-            <ComposerAction aria-label="发送消息" disabled={!message.trim()} onClick={() => { setMessage(""); setToast(true); }}><SendIcon className="button-icon" /></ComposerAction>
+            <IconButton
+              className="sd-composer-leading-action"
+              aria-label="选择任务"
+              title="选择任务"
+              onClick={() => setDialog(true)}
+            >
+              <PlusIcon className="button-icon" />
+            </IconButton>
+            <ComposerAction
+              action={stopComposer ? "stop" : "send"}
+              aria-label={stopComposer ? "停止任务" : "发送"}
+              disabled={!stopComposer && !message.trim()}
+              onClick={() => {
+                if (!stopComposer) setMessage("");
+                setComposerRunning(!stopComposer);
+              }}
+            />
           </div>
         </ComposerDeck>
       </section>

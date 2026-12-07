@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { PluginIcon } from "./icons";
 import { Switch } from "./controls/Switch";
+import { ErrorDetailsButton } from "./overlay/Message";
 import "./ExtensionRow.css";
 
 export function ExtensionRow({
@@ -33,9 +34,9 @@ export function ExtensionRow({
         <strong>{name}</strong>
         <span className="extension-meta">{meta}</span>
         {description && <p>{description}</p>}
-        {error && <p>{error}</p>}
         {flag && <p className="extension-flag">{flag}</p>}
       </button>
+      {error && <ErrorDetailsButton error={error} />}
       <Switch
         label={name}
         checked={enabled}

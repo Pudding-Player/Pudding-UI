@@ -90,13 +90,20 @@ textarea {
   animation: status-breathe 1.4s var(--ease-standard) infinite;
 }
 
-[data-ui="select-menu"] {
-  transform-origin: top center;
-  animation: menu-enter var(--motion-base) var(--ease-enter) both;
+details::details-content {
+  interpolate-size: allow-keywords;
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size var(--motion-base) var(--ease-enter),
+    opacity var(--motion-fast) var(--ease-standard),
+    content-visibility var(--motion-base) allow-discrete;
 }
 
-details > :not(summary) {
-  animation: disclosure-enter var(--motion-base) var(--ease-enter) both;
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
 }
 
 dialog[open] {
@@ -107,8 +114,7 @@ dialog[open]::backdrop {
   animation: backdrop-enter var(--motion-base) ease-out both;
 }
 
-.product-loading p,
-[role="status"] {
+.product-loading p {
   animation: status-enter var(--motion-base) var(--ease-enter) both;
 }
 
@@ -142,17 +148,6 @@ dialog[open]::backdrop {
   70% {
     opacity: 1;
     transform: translateY(-2px) scale(1.02);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes disclosure-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
   }
   to {
     opacity: 1;

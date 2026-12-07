@@ -148,7 +148,8 @@ button:disabled {
 button {
   transition:
     background 0.12s,
-    border-color 0.12s;
+    border-color 0.12s,
+    opacity var(--motion-fast, 120ms) var(--ease-standard, ease);
 }
 
 input,
@@ -314,6 +315,12 @@ a {
 
 .primary-action > .liquid-fill {
   inset: calc(-1 * var(--border-width, 1px));
+}
+
+.task-card-foot .primary-action[aria-busy="true"]:disabled {
+  /* 操作立即锁定，短请求结束前保留按钮当前的颜色。 */
+  transition: opacity var(--motion-fast, 120ms) var(--ease-standard, ease)
+    var(--motion-fast, 120ms);
 }
 
 .secondary-action:hover,
@@ -946,9 +953,14 @@ details > pre {
   max-width: 28em;
 }
 
-.fatal-error pre {
-  max-width: min(36em, 100%);
-  text-align: left;
+.product-loading-state {
+  min-height: var(--control-height);
+  display: grid;
+  place-items: center;
+}
+
+.product-loading-state p {
+  margin: 0;
 }
 
 @keyframes pulse {

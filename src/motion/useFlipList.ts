@@ -6,7 +6,7 @@ export function useFlipList(
   ref: RefObject<HTMLElement | null>,
   version: string,
 ) {
-  const previous = useRef(new Map<HTMLElement, number>());
+  const previous = useRef(new Map<HTMLElement, { x: number; y: number }>());
   const motions = useRef(new Map<HTMLElement, Animation>());
   useLayoutEffect(() => {
     const root = ref.current;
@@ -30,44 +30,47 @@ export function useFlipList(
         );
         return {
           node,
+          x: (rect.left - box.left) / scale + root.scrollLeft - transform.m41,
           y: (rect.top - box.top) / scale + root.scrollTop - transform.m42,
-          offset: transform.m42,
+          offsetX: transform.m41,
+          offsetY: transform.m42,
         };
       });
-    const next = new Map<HTMLElement, number>();
-    for (const { node, y } of measured) next.set(node, y);
+    const next = new Map<HTMLElement, { x: number; y: number }>();
+    for (const { node, x, y } of measured) next.set(node, { x, y });
     const oldScroll = root.scrollTop;
     let newScroll = oldScroll;
     if (oldScroll > 0 && !document.documentElement.dataset.sdDragging) {
       const anchor = [...previous.current]
-        .filter(([node, y]) => next.has(node) && y >= oldScroll - 1)
-        .sort((a, b) => a[1] - b[1])[0];
+        .filter(([node, position]) => next.has(node) && position.y >= oldScroll - 1)
+        .sort((a, b) => a[1].y - b[1].y)[0];
       if (anchor)
         newScroll = Math.max(
           0,
           Math.min(
             root.scrollHeight - root.clientHeight,
-            oldScroll + next.get(anchor[0])! - anchor[1],
+            oldScroll + next.get(anchor[0])!.y - anchor[1].y,
           ),
         );
     }
     if (newScroll !== oldScroll) root.scrollTop = newScroll;
-    for (const { node, y, offset } of measured) {
+    for (const { node, x, y, offsetX, offsetY } of measured) {
       const old = previous.current.get(node);
       motions.current.get(node)?.cancel();
       motions.current.delete(node);
-      const delta = (old ?? y) + offset - y + newScroll - oldScroll;
+      const deltaX = (old?.x ?? x) + offsetX - x;
+      const deltaY = (old?.y ?? y) + offsetY - y + newScroll - oldScroll;
       if (
         old === undefined ||
         node.hasAttribute("data-sd-flip-skip") ||
         motionDisabled() ||
-        Math.abs(delta) < 0.5
+        Math.hypot(deltaX, deltaY) < 0.5
       )
         continue;
       const animation = node.animate(
         [
-          { transform: `translateY(${delta}px)` },
-          { transform: "translateY(0)" },
+          { transform: `translate(${deltaX}px, ${deltaY}px)` },
+          { transform: "none" },
         ],
         { duration: 190, easing: "cubic-bezier(0.2,0,0,1)" },
       );

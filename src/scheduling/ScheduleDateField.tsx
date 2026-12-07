@@ -249,7 +249,7 @@ export function ScheduleDateField({
                   <button
                     key={text}
                     type="button"
-                    aria-label={text}
+                    aria-label={`${date.getDate()} 日，${date.getFullYear()} 年 ${date.getMonth() + 1} 月`}
                     aria-pressed={text === value}
                     data-liquid-control=""
                     data-outside={

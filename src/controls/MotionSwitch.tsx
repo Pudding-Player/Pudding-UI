@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
-import { animateVisual, cancelVisual } from "../motion";
+import { animateVisual, cancelVisual, motionDuration } from "../motion";
 
 export type MotionKind = "page" | "panel";
 
@@ -20,10 +20,11 @@ export function MotionSwitch({
     const node = root.current;
     if (!node) return;
     if (!node.getAnimations().length) {
-      node.style.opacity = "0";
-      node.style.transform = `translateY(${kind === "page" ? 8 : 6}px)`;
+      node.style.opacity = "0.78";
+      node.style.transform = `translateY(${kind === "page" ? 5 : 3}px)`;
     }
-    void animateVisual(node, { opacity: 1 }, kind === "page" ? 320 : 240).catch(
+    const duration = motionDuration(node, kind === "page" ? "--motion-base" : "--motion-fast", kind === "page" ? 240 : 120);
+    void animateVisual(node, { opacity: 1 }, duration).catch(
       () => {},
     );
   }, [viewKey, kind]);
