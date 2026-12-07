@@ -166,6 +166,7 @@
   color: var(--text);
 }
 .schedule-time-section {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -203,6 +204,10 @@
 }
 .schedule-primary-timing[data-mode="daily"] > .schedule-date-timing {
   grid-column: 1 / -1;
+}
+.schedule-date-timing[inert] {
+  position: absolute;
+  pointer-events: none;
 }
 .schedule-day-interval {
   display: flex;

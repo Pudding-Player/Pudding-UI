@@ -3,6 +3,7 @@ export { Badge } from "./Badge";
 export { RunningCountBadge } from "./RunningCountBadge";
 export { EmptyState } from "./EmptyState";
 export { SearchField } from "./SearchField";
+export { ScrollArea } from "./ScrollArea";
 export { FormField } from "./FormField";
 export { SettingsScope } from "./SettingsScope";
 export { ExtensionRow, ExtensionList } from "./ExtensionRow";

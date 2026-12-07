@@ -300,6 +300,17 @@ export const catalog: Entry[] = [
     ["text-field"],
   ),
   entry(
+    "scroll-area",
+    "ScrollArea",
+    "滚动区域",
+    "布局",
+    "ScrollArea.tsx",
+    "滚动条位于容器内沿，与内容留出间距，支持原生滚动操作。",
+    { notifications: true, reminders: true, updates: false, tray: true, memory: true },
+    [],
+    ["setting-row", "switch"],
+  ),
+  entry(
     "setting-row",
     "SettingRow",
     "设置行",

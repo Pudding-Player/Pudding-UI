@@ -8,7 +8,7 @@ import { ConfirmDialog } from "../overlay/ConfirmDialog";
 import { useMessage } from "../overlay/Message";
 import { SlidingTabs } from "../controls/SlidingTabs";
 import { CalendarIcon, CloseIcon, PlusIcon } from "../icons";
-import { useFlipList, usePresence, motionDisabled } from "../motion";
+import { useFlipList, usePresence, motionDisabled, motionDuration } from "../motion";
 import {
   scheduleTime,
   type ScheduleValue,
@@ -130,9 +130,39 @@ export function ScheduleEditor<Binding>({
       explicitDailyStart.current);
   const showDate = mode === "once" || showStart;
   const dateGroup = useRef<HTMLDivElement>(null);
+  const exitingDateBox = useRef<{
+    left: number;
+    top: number;
+    width: number;
+  } | null>(null);
   const dateKind = useRef<"once" | "daily">(mode === "once" ? "once" : "daily");
   if (showDate) dateKind.current = mode === "once" ? "once" : "daily";
-  const datePresent = usePresence(showDate, dateGroup, { y: 4, scale: 1 });
+  const datePresent = usePresence(showDate, dateGroup, {
+    y: 4,
+    scale: 1,
+    duration: showDate ? 240 : 120,
+  });
+  const intervalGroup = useRef<HTMLLabelElement>(null);
+  useLayoutEffect(() => {
+    if (mode !== "daily" || !dateGroup.current?.inert) return;
+    const field = intervalGroup.current;
+    const departure = dateGroup.current.getAnimations()[0];
+    if (!field || !departure?.effect) return;
+    const end = Number(departure.effect.getComputedTiming().endTime);
+    const remaining = end - Number(departure.currentTime);
+    if (!Number.isFinite(remaining)) return;
+    // 同一个位置的日期退场完成后，再显出间隔控件。
+    const arrival = field.animate(
+      [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+      {
+        delay: Math.max(0, remaining),
+        duration: motionDuration(field, "--motion-fast", 120),
+        easing: getComputedStyle(field).getPropertyValue("--ease-enter").trim() || "ease-out",
+        fill: "backwards",
+      },
+    );
+    return () => arrival.cancel();
+  }, [mode]);
   const timeGroup = useRef<HTMLDivElement>(null);
   const timeMotion = useRef<Animation | null>(null);
   const previousTime = useRef<{ x: number; y: number } | null>(null);
@@ -222,6 +252,15 @@ export function ScheduleEditor<Binding>({
     timeSectionBefore.current = timeSection.current
       ? parseFloat(getComputedStyle(timeSection.current).height)
       : null;
+    const field = dateGroup.current;
+    if (showDate && field) {
+      // 日期退场时沿用切换前的位置，新布局立即使用自己的高度。
+      exitingDateBox.current = {
+        left: field.offsetLeft,
+        top: field.offsetTop,
+        width: field.offsetWidth,
+      };
+    }
     change();
   };
   const shortMonthHint =
@@ -261,7 +300,7 @@ export function ScheduleEditor<Binding>({
       },
       () => {},
     );
-  }, [mode, datePresent]);
+  }, [mode, showDate]);
   useLayoutEffect(() => {
     const section = timeSection.current;
     if (!section) return;
@@ -300,7 +339,7 @@ export function ScheduleEditor<Binding>({
         [{ height: `${previous}px` }, { height: `${height}px` }],
         { duration: 200, easing: "cubic-bezier(0.2,0,0,1)" },
       );
-  }, [mode, datePresent, shortMonthHint]);
+  }, [mode, showDate, shortMonthHint]);
   useEffect(() => () => timeSectionMotion.current?.cancel(), []);
   const name = useRef(schedule?.name ?? "");
   const snapshot = JSON.stringify({
@@ -597,6 +636,9 @@ export function ScheduleEditor<Binding>({
                     className="schedule-timing-field schedule-date-timing"
                     ref={dateGroup}
                     inert={!showDate}
+                    style={
+                      showDate ? undefined : (exitingDateBox.current ?? undefined)
+                    }
                   >
                     {dateKind.current === "daily" && (
                       <span className="schedule-field-label">开始日期</span>
@@ -698,7 +740,7 @@ export function ScheduleEditor<Binding>({
                   </div>
                 )}
                 {mode === "daily" && (
-                  <label className="schedule-day-interval">
+                  <label className="schedule-day-interval" ref={intervalGroup}>
                     <span>每</span>
                     <input
                       aria-label="间隔天数"

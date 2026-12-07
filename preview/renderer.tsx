@@ -19,6 +19,7 @@ import {
   MotionSwitch,
   Radio,
   RunningCountBadge,
+  ScrollArea,
   SearchField,
   Select,
   SettingRow,
@@ -313,6 +314,24 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
         <div className="form-section">
           <FormField label={str(p, "label")}>{field()}</FormField>
         </div>,
+      );
+    case "scroll-area":
+      return inside(
+        <ScrollArea className="frame-scroll-area" tabIndex={0} role="region" aria-label="设置">
+          <div className="frame-scroll-content">
+            {[
+              ["notifications", "桌面通知"],
+              ["reminders", "任务提醒"],
+              ["updates", "自动下载更新"],
+              ["tray", "显示托盘图标"],
+              ["memory", "启用记忆"],
+            ].map(([key, title]) => (
+              <SettingRow key={key} label={title}>
+                <Switch label={title} checked={checked(p, key)} onChange={change(key)} />
+              </SettingRow>
+            ))}
+          </div>
+        </ScrollArea>,
       );
     case "setting-row":
       return inside(

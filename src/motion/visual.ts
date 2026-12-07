@@ -25,6 +25,13 @@ export function cancelVisual(node: HTMLElement | null) {
   animation?.cancel();
 }
 
+export function motionDuration(node: HTMLElement, token: string, fallback: number) {
+  const value = getComputedStyle(node).getPropertyValue(token).trim();
+  const number = Number.parseFloat(value);
+  if (!Number.isFinite(number) || number < 0) return fallback;
+  return value.endsWith("ms") ? number : value.endsWith("s") ? number * 1000 : fallback;
+}
+
 export function animateVisual(
   node: HTMLElement,
   target: { opacity: number; y?: number; scale?: number },
