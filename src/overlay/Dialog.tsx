@@ -23,6 +23,7 @@ export function Dialog({
   footer,
   compact = false,
   className = "",
+  dismissible = true,
 }: {
   title: string;
   subtitle?: ReactNode;
@@ -34,6 +35,7 @@ export function Dialog({
   footer?: ReactNode;
   compact?: boolean;
   className?: string;
+  dismissible?: boolean;
 }) {
   const t = useT();
   const titleId = useId();
@@ -41,6 +43,8 @@ export function Dialog({
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const canDismiss = useRef(dismissible);
+  canDismiss.current = dismissible;
   const present = usePresence(open, layer, {
     content: panel,
     y: 8,
@@ -99,7 +103,7 @@ export function Dialog({
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        close.current();
+        if (canDismiss.current) close.current();
       }
       if (event.key === "Tab") {
         const items = focusable(),
@@ -137,7 +141,10 @@ export function Dialog({
       inert={!open}
       aria-hidden={!open}
     >
-      <div className="sd-dialog-scrim" onClick={onClose} />
+      <div
+        className="sd-dialog-scrim"
+        onClick={dismissible ? onClose : undefined}
+      />
       <div
         ref={panel}
         className={`sd-dialog${compact ? " is-compact" : ""}${className ? ` ${className}` : ""}`}
@@ -157,14 +164,16 @@ export function Dialog({
               <p className="sd-dialog-path">{content.subtitle}</p>
             ) : null}
           </div>
-          <IconButton
-            type="button"
-            aria-label={t.common.close}
-            title={t.common.close}
-            onClick={onClose}
-          >
-            <CloseIcon className="button-icon" />
-          </IconButton>
+          {dismissible && (
+            <IconButton
+              type="button"
+              aria-label={t.common.close}
+              title={t.common.close}
+              onClick={onClose}
+            >
+              <CloseIcon className="button-icon" />
+            </IconButton>
+          )}
         </header>
         <div className="sd-dialog-body">{content.children}</div>
         {content.footer ? (

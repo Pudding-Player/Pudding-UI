@@ -1,0 +1,246 @@
+/* 高亮引擎仅提供定位和遮罩；所有可见内容复用 Pudding 的主题和控件。 */
+.driver-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+.driver-layer::backdrop {
+  display: none;
+}
+.driver-active .driver-overlay {
+  pointer-events: none;
+}
+.sd-guide-frost {
+  position: fixed;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .sd-guide-frost {
+  display: block;
+  backdrop-filter: blur(4px) saturate(0.4);
+}
+:root[data-theme="dark"] .sd-guide-overlay {
+  --guide-mask: color-mix(in srgb, var(--surface) 38%, #000);
+  --guide-mask-opacity: 0.54;
+}
+.driver-active
+  :where(
+    :not(
+      .driver-active-element,
+      .driver-active-element *,
+      .driver-allowed-element,
+      .driver-allowed-element *,
+      [data-guide-window-controls],
+      [data-guide-window-controls] *,
+      .driver-popover,
+      .driver-popover *
+    )
+  ) {
+  pointer-events: none;
+}
+.driver-active .driver-active-element,
+.driver-active [data-guide-window-controls],
+.driver-popover {
+  pointer-events: auto;
+}
+.driver-no-interaction,
+.driver-no-interaction * {
+  pointer-events: none !important;
+}
+.driver-active .driver-allowed-element {
+  pointer-events: auto;
+  z-index: 1000000001;
+}
+.sd-guide-description a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.driver-popover.sd-guide {
+  --guide-surface: var(--surface);
+  --guide-border: var(--border);
+  --guide-focus: var(--accent);
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 1000000000;
+  width: min(352px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+  border: var(--border-width, 1px) solid var(--guide-border);
+  border-radius: var(--layout-radius);
+  background: var(--guide-surface);
+  color: var(--text);
+  font: var(--font-body)/1.65 var(--font-family);
+  box-shadow:
+    0 12px 44px #0002,
+    0 2px 8px #0001;
+  outline: none;
+}
+:root[data-theme="dark"] .driver-popover.sd-guide {
+  --guide-surface: color-mix(in srgb, var(--surface) 94%, var(--text));
+  --guide-border: color-mix(in srgb, var(--surface) 83%, var(--text));
+  --guide-focus: var(--text);
+  --hover: color-mix(in srgb, var(--guide-surface) 91%, var(--text));
+  --selected: color-mix(in srgb, var(--guide-surface) 87%, var(--text));
+  box-shadow: var(--shadow);
+}
+.sd-guide > .driver-popover-title,
+.sd-guide > .driver-popover-footer,
+.sd-guide > .driver-popover-close-btn {
+  display: none !important;
+}
+.sd-guide > .driver-popover-description {
+  margin: 0;
+}
+.sd-guide-content {
+  display: grid;
+  gap: 12px;
+}
+.sd-guide-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.sd-guide-heading h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-top: 2px;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sd-guide-heading .icon-button {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  margin-right: -4px;
+  color: var(--muted);
+}
+.sd-guide-heading .icon-button svg {
+  width: 20px;
+  height: 20px;
+}
+.sd-guide-description {
+  max-height: min(44vh, 320px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--secondary);
+  font-size: max(15px, var(--font-body));
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.sd-guide-description > :first-child {
+  margin-top: 0;
+}
+.sd-guide-description > :last-child {
+  margin-bottom: 0;
+}
+.sd-guide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.sd-guide-progress {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sd-guide-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.sd-guide-actions > button {
+  min-height: 36px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.sd-guide-actions > .primary-action {
+  color: var(--liquid-ink, #fff);
+}
+:root[data-theme="dark"] .sd-guide-actions > .primary-action:disabled {
+  background: var(--hover);
+  color: var(--muted);
+  opacity: 1;
+}
+:root[data-theme="dark"] .sd-guide-actions > .primary-action:disabled > .liquid-fill {
+  visibility: hidden;
+}
+.sd-guide button:focus-visible {
+  outline: 2px solid var(--guide-focus);
+  outline-offset: 3px;
+}
+.sd-guide[inert] button:focus-visible {
+  outline: none;
+}
+.sd-guide .driver-popover-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  background: var(--guide-surface);
+  transform: rotate(45deg);
+}
+.sd-guide .driver-popover-arrow-side-top {
+  top: calc(100% - 6px);
+  border-right: var(--border-width, 1px) solid var(--guide-border);
+  border-bottom: var(--border-width, 1px) solid var(--guide-border);
+}
+.sd-guide .driver-popover-arrow-side-bottom {
+  bottom: calc(100% - 6px);
+  border-left: var(--border-width, 1px) solid var(--guide-border);
+  border-top: var(--border-width, 1px) solid var(--guide-border);
+}
+.sd-guide .driver-popover-arrow-side-left {
+  left: calc(100% - 6px);
+  border-right: var(--border-width, 1px) solid var(--guide-border);
+  border-top: var(--border-width, 1px) solid var(--guide-border);
+}
+.sd-guide .driver-popover-arrow-side-right {
+  right: calc(100% - 6px);
+  border-left: var(--border-width, 1px) solid var(--guide-border);
+  border-bottom: var(--border-width, 1px) solid var(--guide-border);
+}
+.sd-guide .driver-popover-arrow-none,
+.sd-guide .driver-popover-arrow-side-center,
+.sd-guide .driver-popover-arrow-side-over {
+  display: none;
+}
+.driver-fade :is(.driver-overlay, .sd-guide-frost) {
+  animation: sd-guide-overlay-in 240ms var(--ease-standard) both;
+}
+@keyframes sd-guide-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .driver-popover.sd-guide {
+    padding: 16px;
+  }
+  .sd-guide-actions > button {
+    padding-inline: 12px;
+  }
+}

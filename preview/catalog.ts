@@ -400,6 +400,16 @@ export const catalog: Entry[] = [
     ],
     ["dialog"],
   ),
+  {
+    ...entry("guide", "Guide", "用户引导", "提示与加载", "overlay/Guide.tsx",
+      "高亮当前操作，逐步介绍功能；支持多步引导、单点提示和居中说明。",
+      { scenario: "normal", centered: false }, [
+        { key: "scenario", label: "示例内容", kind: "select", options: ["normal", "empty", "single", "long"], optionLabels: { normal: "普通列表", empty: "空列表", single: "单条内容", long: "长内容" } },
+        bool("centered", "最后一步居中"),
+      ], ["button", "icon-button"]),
+    wide: true,
+    preview: { viewport: { width: 960, height: 720, minWidth: 320 }, scene: false, states: false, highlight: false },
+  },
   entry(
     "toast",
     "Toast",

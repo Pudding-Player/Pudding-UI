@@ -18,6 +18,27 @@ Pudding 的 React 组件库，包含通用控件、弹窗、图标、任务卡�
 
 从 @pudding/ui 导入 Button 等组件，从 @pudding/ui/icons 导入图标，同时加载 @pudding/ui/styles.css 和 @pudding/ui/motion.css。支持 React 19 与 Vite 等打包器。发布包包含 JavaScript、TypeScript 声明、样式和图片。
 
+### 用户引导
+
+预览入口为 `#pudding%3Aguide`。`Guide` 使用 [Driver.js](https://driverjs.com/docs/configuration) 定位、高亮和滚动，提示内容与操作按钮由 React 渲染。无需另行导入 Driver.js 样式。
+
+```tsx
+import { Guide, type GuideStep } from "@pudding/ui";
+
+const steps: GuideStep[] = [
+  { id: "name", element: "#task-name", title: "任务名称", description: "用容易辨认的名称保存常用操作。" },
+  { id: "save", element: "#save-task", title: "保存任务", description: "确认内容后保存。", side: "top" },
+];
+
+<Guide open={showGuide} steps={steps} onClose={() => setShowGuide(false)} />;
+```
+
+`open` 由调用方控制，`onClose` 区分 `complete` 与 `dismiss`；`onStepChange` 返回当前步骤和从零开始的索引。`initialStep` 指定打开位置，`labels` 可替换操作文案。一个步骤即为单点提示，不指定 `element` 时居中展示；空步骤数组不显示。步骤顺序在每次打开时捕获，同 ID 的标题和内容可以随表单更新，不会重启引导。不存在的目标按 Driver.js 默认行为居中，调用方应在对应页面与目标挂载完成后启动。引导关闭有退场过渡，并恢复启动前的键盘焦点。组件不记录完成状态；是否首次展示及再次打开的入口由应用管理。
+
+步骤的 `interactive: true` 允许直接填写高亮区域，并操作 Select 的列表弹层。`nextDisabled` 控制当前步骤能否继续，`onNext` 可在前进或完成前执行异步保存；返回 `false` 时停留在当前步骤。使用交互步骤时，键盘焦点覆盖提示卡和当前目标，输入框的左右方向键仍用于编辑。
+
+`Guide` 和 `Dialog` 均支持 `dismissible={false}`：隐藏关闭操作，并禁止 Esc 与遮罩退出。是否完成仍由调用方确认，组件不自行保存状态。
+
 ## 日期与定时任务组件
 
 `ScheduleTimeField` 提供小时、分钟输入与循环滚轮；`ScheduleDateField` 提供日期输入与日历弹层。预览入口为 `#pudding%3Aschedule-time-field` 和 `#pudding%3Aschedule-date-field`，支持独立使用和放入弹窗。

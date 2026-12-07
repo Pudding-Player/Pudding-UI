@@ -40,6 +40,7 @@ import "@pudding/ui/motion.css";
 import "./preview.css";
 import { ComponentGallery } from "./ComponentGallery";
 import { IconLibrary } from "./IconLibrary";
+import { GuidePreview } from "./GuidePreview";
 
 import { SchedulingPreview } from "./SchedulingPreview";
 
@@ -109,6 +110,8 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       />
     );
   switch (id) {
+    case "guide":
+      return <GuidePreview scenario={str(p, "scenario")} centered={checked(p, "centered")} />;
     case "icon-library":
       return <IconLibrary
         size={Math.max(16, Math.min(40, Number(p.size) || 24))}

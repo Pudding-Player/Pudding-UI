@@ -25,6 +25,7 @@ export {
 } from "./controls/ThemeSwitch";
 export { ConfirmDialog } from "./overlay/ConfirmDialog";
 export { Dialog } from "./overlay/Dialog";
+export { Guide, type GuideProps, type GuideStep } from "./overlay/Guide";
 export { Toast } from "./overlay/Toast";
 export { ComposerDeck } from "./chat/ComposerDeck";
 export { ComposerAction } from "./chat/ComposerAction";

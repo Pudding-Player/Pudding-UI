@@ -1,0 +1,111 @@
+.guide-preview {
+  width: min(760px, 100%);
+  padding: 32px;
+  font-size: 15px;
+}
+.guide-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.guide-preview-toolbar h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+.guide-preview-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-preview-form {
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--layout-radius);
+  background: var(--surface);
+}
+.guide-preview-form header {
+  margin-bottom: 28px;
+}
+.guide-preview-form h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+}
+.guide-preview-form header p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.guide-preview-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.guide-preview-fields .sd-field,
+.guide-preview-fields .sd-select {
+  width: 100%;
+}
+.guide-preview-fields > div > label {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+}
+.guide-preview-groups {
+  margin-top: 28px;
+}
+.guide-preview-groups h4 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.guide-preview-group-list {
+  display: grid;
+  gap: 16px;
+}
+.guide-preview-group-list > label {
+  align-items: flex-start;
+  line-height: 1.65;
+}
+.guide-preview-group-list .app-checkbox-box {
+  margin-top: 3px;
+}
+.guide-preview-empty {
+  display: grid;
+  min-height: 200px;
+}
+.guide-preview-empty .empty-state {
+  padding: 24px;
+}
+.guide-preview-empty .empty-state h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.guide-preview-form > footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 32px;
+}
+.guide-preview-result {
+  min-height: 25px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 14px;
+}
+@media (max-width: 560px) {
+  .guide-preview {
+    padding: 20px;
+  }
+  .guide-preview-form {
+    padding: 20px;
+  }
+  .guide-preview-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

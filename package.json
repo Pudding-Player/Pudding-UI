@@ -82,5 +82,8 @@
     "subset-font": "2.9.0",
     "typescript": "^5.9.0"
   },
-  "packageManager": "pnpm@11.22.0"
+  "packageManager": "pnpm@11.22.0",
+  "dependencies": {
+    "driver.js": "1.14.0"
+  }
 }
