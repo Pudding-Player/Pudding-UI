@@ -1,11 +1,10 @@
 .sd-dialog-layer {
   position: fixed;
   inset: 0;
-  top: var(--title-bar-height, 0px);
   z-index: 600;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: calc(24px + var(--title-bar-height, 0px)) 24px 24px;
   opacity: 0;
 }
 
