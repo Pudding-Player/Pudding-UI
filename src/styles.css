@@ -319,30 +319,15 @@ a {
 }
 
 .primary-action:not(:disabled, [aria-disabled="true"]) {
-  box-shadow: 0 2px 4px rgb(40 20 10 / 23%);
-}
-
-.primary-action > .liquid-fill::after {
-  content: "";
-  position: absolute;
-  inset: 1.5px;
-  border-radius: inherit;
-  box-shadow: inset 0 2px 0.75px #fff;
-  transition:
-    box-shadow var(--motion-fast) var(--ease-standard),
-    opacity var(--motion-fast) var(--ease-standard);
-}
-
-.primary-action:not(:disabled, [aria-disabled="true"]):hover > .liquid-fill::after {
-  box-shadow: inset 0 2.4px 0.9px #fff;
+  box-shadow:
+    0 1px 1px rgb(26 15 8 / 19%),
+    0 3px 5px -2px rgb(26 15 8 / 28%);
 }
 
 .primary-action:not(:disabled, [aria-disabled="true"]):active {
-  box-shadow: 0 1px 2px rgb(40 20 10 / 19%);
-}
-
-.primary-action:not(:disabled, [aria-disabled="true"]):active > .liquid-fill::after {
-  opacity: 0.68;
+  box-shadow:
+    0 1px 1px rgb(26 15 8 / 12%),
+    0 1px 2px -1px rgb(26 15 8 / 16%);
 }
 
 .task-card-foot .primary-action[aria-busy="true"]:disabled {
