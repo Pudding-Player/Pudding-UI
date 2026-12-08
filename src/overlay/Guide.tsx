@@ -190,9 +190,13 @@ export function Guide({
         if (disposed || closing || wrapper !== panel) return;
         moving = false;
         panel.inert = false;
-        panel
-          .querySelector<HTMLButtonElement>("[data-guide-next]")
-          ?.focus({ preventScroll: true });
+        const next = panel.querySelector<HTMLButtonElement>(
+          "[data-guide-next]:enabled",
+        );
+        if (next) {
+          next.dataset.guideAutoFocus = "";
+          next.focus({ preventScroll: true });
+        }
       }, () => {});
     };
 
@@ -255,7 +259,11 @@ export function Guide({
               : 0
             : (current + (event.shiftKey ? -1 : 1) + items.length) %
               items.length;
-        items[next]?.focus();
+        const item = items[next];
+        if (item) {
+          delete item.dataset.guideAutoFocus;
+          item.focus();
+        }
       }
     };
 
@@ -534,6 +542,9 @@ export function Guide({
             variant="primary"
             disabled={nextDisabled || advancing}
             data-guide-next
+            onBlur={(event) => {
+              delete event.currentTarget.dataset.guideAutoFocus;
+            }}
             onClick={() => {
               runtime.current?.move("next");
             }}

@@ -188,7 +188,8 @@
   outline: 2px solid var(--guide-focus);
   outline-offset: 3px;
 }
-.sd-guide[inert] button:focus-visible {
+.sd-guide[inert] button:focus-visible,
+.sd-guide button[data-guide-auto-focus]:focus-visible {
   outline: none;
 }
 .sd-guide .driver-popover-arrow {
