@@ -117,3 +117,19 @@
   width: 100%;
   min-width: 0;
 }
+
+@media (max-width: 600px) {
+  .select-menu {
+    min-width: min(240px, calc(100vw - 24px));
+    padding: 6px;
+    border-radius: 18px;
+  }
+  .select-option {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .select-footer {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+}

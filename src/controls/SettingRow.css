@@ -27,9 +27,11 @@
 }
 
 .setting-row-copy strong {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: var(--font-body);
   font-weight: 550;
+  overflow-wrap: anywhere;
 }
 
 .setting-row-hint {
@@ -86,4 +88,33 @@
 .setting-row.is-compact [data-ui="select-trigger"] {
   background: var(--well);
   box-shadow: var(--well-inset);
+}
+
+@media (max-width: 700px), (pointer: coarse) and (max-width: 920px) {
+  .setting-row:not(.is-compact) {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .setting-row:not(.is-compact) .setting-row-copy {
+    flex: 1 1 auto;
+    min-width: 72px;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .setting-row:not(.is-compact) .setting-row-hint {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+  .setting-row:not(.is-compact) .setting-row-control {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .setting-row:not(.is-compact) .setting-row-control > .app-theme-switch {
+    width: min(var(--setting-control-width, 148px), 46vw);
+  }
+  .setting-row:not(.is-compact) .setting-row-control > [data-ui="select-root"] {
+    width: min(var(--setting-control-width, 180px), 52vw);
+    max-width: 100%;
+  }
 }

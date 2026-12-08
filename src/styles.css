@@ -32,6 +32,10 @@
   --header-height: 52px;
   /* 自绘标题栏的高度。只有无边框窗口（桌面壳）会把它撑开，见 title-bar.css。 */
   --title-bar-height: 0px;
+  --sd-safe-top: env(safe-area-inset-top, 0px);
+  --sd-safe-right: env(safe-area-inset-right, 0px);
+  --sd-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sd-safe-left: env(safe-area-inset-left, 0px);
   --page-padding: 32px;
   --page-width: 1100px;
   --page-gap: 24px;
@@ -422,7 +426,8 @@ a {
   min-height: var(--control-height);
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   text-align: left;
 }
 
@@ -483,7 +488,8 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 
 .empty-state {
@@ -611,7 +617,8 @@ a {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
 }
 
 .detail-head h2 {
@@ -681,7 +688,7 @@ a {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -978,8 +985,13 @@ details > pre {
 
 @media (max-width: 700px) {
   :root {
-    --page-padding: 20px;
+    --page-padding: 16px;
   }
+  .list-toolbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .list-toolbar > .search-field,
   .page-list-toolbar > .search-field {
     width: 100%;
     max-width: 100%;
@@ -987,13 +999,10 @@ details > pre {
     flex: 1 1 100%;
     margin-left: 0;
   }
-  .list-toolbar {
-    flex-wrap: wrap;
-  }
   :where(.page-sheet.split-page) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

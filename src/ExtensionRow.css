@@ -47,6 +47,7 @@
 .extension-summary strong {
   font-size: var(--font-item);
   font-weight: 550;
+  overflow-wrap: anywhere;
 }
 
 .extension-summary p {
@@ -69,4 +70,14 @@
 .extension-flag {
   color: var(--muted);
   font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .extension-row {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+  .extension-meta {
+    margin-left: 6px;
+  }
 }

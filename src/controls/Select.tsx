@@ -24,7 +24,14 @@ interface Props {
 /** 弹层与触发器之间留的空隙。 */
 const GAP = 6;
 /** 距视口边缘的最小距离。 */
-const MARGIN = 8;
+const MARGIN = 12;
+
+function readSafeEdge(name: string) {
+  const value = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(name),
+  );
+  return Math.max(MARGIN, Number.isFinite(value) ? value + 6 : MARGIN);
+}
 
 type Placement = {
   left: number;
@@ -154,18 +161,22 @@ export function Select({
       }
       const anchor = trigger.current?.getBoundingClientRect();
       if (!anchor) return;
+      const safeTop = readSafeEdge("--sd-safe-top");
+      const safeRight = readSafeEdge("--sd-safe-right");
+      const safeBottom = readSafeEdge("--sd-safe-bottom");
+      const safeLeft = readSafeEdge("--sd-safe-left");
       const boundary = boundaryEl?.getBoundingClientRect();
-      const limitTop = boundary ? Math.max(MARGIN, boundary.top) : MARGIN;
+      const limitTop = boundary ? Math.max(safeTop, boundary.top) : safeTop;
       const limitBottom = boundary
-        ? Math.min(window.innerHeight - MARGIN, boundary.bottom)
-        : window.innerHeight - MARGIN;
+        ? Math.min(window.innerHeight - safeBottom, boundary.bottom)
+        : window.innerHeight - safeBottom;
       const width = Math.min(
         Math.max(anchor.width, roomy ? 240 : 0),
-        window.innerWidth - MARGIN * 2,
+        Math.max(120, window.innerWidth - safeLeft - safeRight),
       );
       const left = Math.min(
-        Math.max(MARGIN, anchor.left),
-        window.innerWidth - width - MARGIN,
+        Math.max(safeLeft, anchor.left),
+        window.innerWidth - width - safeRight,
       );
       const below = limitBottom - anchor.bottom - GAP;
       const above = anchor.top - GAP - limitTop;
