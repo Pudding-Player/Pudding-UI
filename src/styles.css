@@ -318,6 +318,34 @@ a {
   inset: calc(-1 * var(--border-width, 1px));
 }
 
+@supports (mask-composite: exclude) {
+  .primary-action > .liquid-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      to bottom,
+      rgb(255 249 236 / 48%),
+      rgb(255 249 236 / 12%) 55%,
+      rgb(255 249 236 / 3%)
+    );
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.78;
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+
+  .primary-action:not(:disabled, [aria-disabled="true"]):hover > .liquid-fill::after {
+    opacity: 1;
+  }
+
+  .primary-action:not(:disabled, [aria-disabled="true"]):active > .liquid-fill::after {
+    opacity: 0.58;
+  }
+}
+
 .task-card-foot .primary-action[aria-busy="true"]:disabled {
   /* 操作立即锁定，短请求结束前保留按钮当前的颜色。 */
   transition: opacity var(--motion-fast, 120ms) var(--ease-standard, ease)
