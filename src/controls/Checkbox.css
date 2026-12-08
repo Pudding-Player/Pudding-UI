@@ -57,10 +57,6 @@
     transform var(--motion-base, 240ms) var(--ease-enter, ease);
 }
 
-.app-checkbox-box > .liquid-fill {
-  transition: opacity var(--motion-base, 240ms) var(--ease-enter, ease);
-}
-
 .app-checkbox-box > :is(.liquid-fill, .app-checkbox-mark) {
   opacity: 0;
 }

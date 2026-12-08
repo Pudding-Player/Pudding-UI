@@ -466,7 +466,7 @@
   button
   > .liquid-fill {
   opacity: 0;
-  transition: opacity var(--motion-fast) var(--ease-standard);
+  --liquid-opacity-motion: var(--motion-fast) var(--ease-standard);
 }
 
 :is(.schedule-weekdays, .schedule-month-grid, .schedule-calendar-days)

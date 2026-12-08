@@ -32,8 +32,7 @@
   background: var(--solid);
 }
 
-.app-radio-disc,
-.app-radio-disc > .liquid-fill {
+.app-radio-disc {
   transition:
     opacity var(--motion-base, 240ms) var(--ease-enter, ease),
     background-color var(--motion-base, 240ms) var(--ease-enter, ease),
