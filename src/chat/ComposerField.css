@@ -63,7 +63,7 @@ textarea.sd-field.is-bare.sd-composer-field {
 }
 
 @supports (field-sizing: content) {
-  textarea.sd-composer-field:placeholder-shown {
+  textarea.sd-field.is-bare.sd-composer-field:placeholder-shown {
     field-sizing: fixed;
     height: 24px;
   }

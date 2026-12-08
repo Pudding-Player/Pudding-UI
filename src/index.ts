@@ -1,5 +1,6 @@
 export { Button, IconButton, type ButtonProps } from "./Button";
 export { Badge } from "./Badge";
+export { createId } from "./createId";
 export { RunningCountBadge } from "./RunningCountBadge";
 export { EmptyState } from "./EmptyState";
 export { SearchField } from "./SearchField";

@@ -147,12 +147,7 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
         <Button
           variant={buttonVariant(str(p, "variant"))}
           disabled={checked(p, "disabled")}
-          onClick={() =>
-            onPatch(
-              "children",
-              str(p, "children") === "已点击" ? "继续" : "已点击",
-            )
-          }
+          onClick={() => onPatch("clicks", Number(p.clicks ?? 0) + 1)}
         >
           {label("children")}
         </Button>

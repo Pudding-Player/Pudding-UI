@@ -27,6 +27,7 @@
     "frame.config.ts"
   ],
   "exports": {
+    "./createId": "./dist/createId.js",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"

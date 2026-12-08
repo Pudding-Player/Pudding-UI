@@ -13,6 +13,9 @@ import { ScheduleEditorDemo, ScheduleCardDemo } from "./SchedulingPreview";
 export function ComponentGallery() {
   const [enabled, setEnabled] = useState(true);
   const [checked, setChecked] = useState(true);
+  const [routeEnabled, setRouteEnabled] = useState(true);
+  const [historyEnabled, setHistoryEnabled] = useState(true);
+  const [notify, setNotify] = useState(true);
   const [choice, setChoice] = useState("saved");
   const [tab, setTab] = useState("saved");
   const [search, setSearch] = useState("");
@@ -70,10 +73,10 @@ export function ComponentGallery() {
       <section aria-label="列表与空状态">
         <h2>列表与空状态</h2>
         <ExtensionList>
-          <ExtensionRow name="路线助手" meta="内置" description="整理路线与快捷任务配置。" enabled={enabled} onChange={setEnabled} onOpen={() => setDialog(true)} />
-          <ExtensionRow name="任务记录" meta="本机" description="保留最近一次任务的执行结果与日志。" enabled={checked} onChange={setChecked} onOpen={() => setDialog(true)} />
+          <ExtensionRow name="路线助手" meta="内置" description="整理路线与快捷任务配置。" enabled={routeEnabled} onChange={setRouteEnabled} onOpen={() => setDialog(true)} />
+          <ExtensionRow name="任务记录" meta="本机" description="保留最近一次任务的执行结果与日志。" enabled={historyEnabled} onChange={setHistoryEnabled} onOpen={() => setDialog(true)} />
         </ExtensionList>
-        <SettingRow label="任务完成后通知"><Switch label="任务通知" checked={checked} onChange={setChecked} /></SettingRow>
+        <SettingRow label="任务完成后通知"><Switch label="任务通知" checked={notify} onChange={setNotify} /></SettingRow>
         <TaskCard
           task={{
             id: "gallery-task", name: name || "每日采集",

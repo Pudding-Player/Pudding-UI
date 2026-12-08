@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "../Button";
 import { SearchField } from "../SearchField";
+import { createId } from "../createId";
 import { LiquidFill } from "../LiquidFill";
 import { Dialog } from "../overlay/Dialog";
 import { ConfirmDialog } from "../overlay/ConfirmDialog";
@@ -10,6 +11,9 @@ import { SlidingTabs } from "../controls/SlidingTabs";
 import { CalendarIcon, CloseIcon, GripIcon, PlusIcon } from "../icons";
 import { useFlipList, usePresence, motionDisabled, motionDuration } from "../motion";
 import {
+  scheduleDate,
+  scheduleName,
+  scheduleText,
   scheduleTime,
   type ScheduleValue,
   type ScheduleAction,
@@ -36,8 +40,6 @@ const modes = [
   { id: "monthly" as const, name: "每月" },
 ];
 const days = ["一", "二", "三", "四", "五", "六", "日"];
-const dateValue = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const upcomingDate = (value: string) => {
   const now = new Date(),
     next = new Date(now);
@@ -47,12 +49,12 @@ const upcomingDate = (value: string) => {
     next.setHours(hour, minute, 0, 0);
     if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
   }
-  return dateValue(next);
+  return scheduleDate(next);
 };
 const asEntry = <Binding,>(
   action: ScheduleAction<Binding>,
 ): Entry<Binding> => ({
-  entryId: crypto.randomUUID(),
+  entryId: createId(),
   title: action.title,
   saved: false,
   binding: action.binding,
@@ -79,7 +81,7 @@ export function ScheduleEditor<Binding>({
 }) {
   const [mode, setMode] = useState<Mode>(schedule?.trigger.kind ?? "daily");
   const [date, setDate] = useState(() =>
-    dateValue(
+    scheduleDate(
       schedule?.trigger.kind === "once"
         ? new Date(schedule.trigger.at)
         : new Date(Date.now() + 3600_000),
@@ -518,10 +520,8 @@ export function ScheduleEditor<Binding>({
     return {
       name:
         name.current ||
-        entries
-          .map((entry) => entry.title)
-          .join("、")
-          .slice(0, 80),
+        scheduleName(...entries.map((entry) => entry.title)) ||
+        "定时任务",
       trigger,
       entries: entries.map((entry) => ({
         ...(entry.saved ? { entryId: entry.entryId } : {}),
@@ -582,7 +582,7 @@ export function ScheduleEditor<Binding>({
               disabled={saving}
               onClick={() => void save()}
             >
-              {saving ? "正在保存…" : schedule ? "保存更改" : "创建并启用"}
+              {saving ? "正在保存" : schedule ? "保存更改" : "创建并启用"}
             </Button>
           </>
         }
@@ -647,13 +647,13 @@ export function ScheduleEditor<Binding>({
                       key={dateKind.current}
                       min={
                         dateKind.current === "once"
-                          ? dateValue(new Date())
+                          ? scheduleDate(new Date())
                           : "1601-01-01"
                       }
                       label={
                         dateKind.current === "once" ? "执行日期" : "开始日期"
                       }
-                      fallback={dateValue(new Date())}
+                      fallback={scheduleDate(new Date())}
                       onEditStart={() => {
                         manualStartBeforeEdit.current = startEdited.current;
                       }}
@@ -685,13 +685,13 @@ export function ScheduleEditor<Binding>({
                     >
                       <CalendarIcon className="button-icon" />
                       <span>
-                        {[
+                        {scheduleText(
                           ...monthDays
                             .slice()
                             .sort((a, b) => a - b)
                             .map((day) => `${day}日`),
                           ...(lastDay ? ["月末"] : []),
-                        ].join("、") || "选择日期"}
+                        ) || "选择日期"}
                       </span>
                     </Button>
                     {monthPresent &&
@@ -797,7 +797,7 @@ export function ScheduleEditor<Binding>({
                 </div>
               </div>
               {mode === "monthly" && monthDays.some((day) => day > 28) && (
-                <small className="schedule-hint">当月没有的日期将跳过。</small>
+                <small className="schedule-hint">当月没有的日期将跳过</small>
               )}
             </div>
             <div className="schedule-execution">
@@ -846,7 +846,7 @@ export function ScheduleEditor<Binding>({
                       >
                         <button
                           className="schedule-drag-handle"
-                          aria-label={`移动第 ${index + 1} 项 ${entry.title}`}
+                          aria-label={`移动第 ${index + 1} 项 ${scheduleText(entry.title)}`}
                           onPointerDown={(event) =>
                             drag.start(event, {
                               kind: "entry",
@@ -888,10 +888,10 @@ export function ScheduleEditor<Binding>({
                               : 0)}
                         </span>
                         <span className="schedule-entry-title">
-                          {entry.title}
+                          {scheduleText(entry.title)}
                         </span>
                         <IconButton
-                          aria-label={`移除第 ${index + 1} 项 ${entry.title}`}
+                          aria-label={`移除第 ${index + 1} 项 ${scheduleText(entry.title)}`}
                           onClick={() => removeEntry(entry.entryId)}
                         >
                           <CloseIcon className="button-icon" />
@@ -923,7 +923,7 @@ export function ScheduleEditor<Binding>({
                 )}
               </div>
               {entries.length >= 32 && (
-                <small className="schedule-hint">最多添加 32 项任务。</small>
+                <small className="schedule-hint">最多添加 32 项任务</small>
               )}
             </div>
           </section>
@@ -963,7 +963,7 @@ export function ScheduleEditor<Binding>({
                   </Button>
                 </div>
               ) : loading ? (
-                <div className="schedule-library-empty">正在查找…</div>
+                <div className="schedule-library-empty">正在查找</div>
               ) : actions.length ? (
                 actions.map((action) => (
                   <div
@@ -976,7 +976,7 @@ export function ScheduleEditor<Binding>({
                     key={action.id}
                     role="group"
                     data-unavailable={!action.available || entries.length >= 32 || undefined}
-                    aria-label={action.title}
+                    aria-label={scheduleText(action.title)}
                     onPointerDown={(event) => {
                       if (
                         action.available &&
@@ -990,12 +990,12 @@ export function ScheduleEditor<Binding>({
                       <GripIcon />
                     </span>
                     <div className="schedule-library-body">
-                      <strong>{action.title}</strong>
-                      {action.content && <p>{action.content}</p>}
+                      <strong>{scheduleText(action.title)}</strong>
+                      {action.content && <p>{scheduleText(action.content)}</p>}
                     </div>
                     <IconButton
                       className="schedule-library-add"
-                      aria-label={`添加一份 ${action.title}`}
+                      aria-label={`添加一份 ${scheduleText(action.title)}`}
                       disabled={!action.available || entries.length >= 32}
                       onClick={() => add(action)}
                     >
@@ -1014,7 +1014,7 @@ export function ScheduleEditor<Binding>({
                   disabled={loadingMore}
                   onClick={() => void loadMore()}
                 >
-                  {loadingMore ? "正在加载…" : "加载更多"}
+                  {loadingMore ? "正在加载" : "加载更多"}
                 </Button>
               )}
             </div>
@@ -1032,13 +1032,15 @@ export function ScheduleEditor<Binding>({
                 <span className="schedule-drag-order">1</span>
                 <div className="schedule-drag-copy">
                   <span className="schedule-drag-title">
-                    {drag.source.kind === "library"
-                      ? drag.source.action.title
-                      : drag.source.title}
+                    {scheduleText(
+                      drag.source.kind === "library"
+                        ? drag.source.action.title
+                        : drag.source.title,
+                    )}
                   </span>
                   <p className="schedule-drag-description">
                     {drag.source.kind === "library"
-                      ? drag.source.action.content
+                      ? scheduleText(drag.source.action.content)
                       : ""}
                   </p>
                   <span className="schedule-drag-discard">松手移除</span>
@@ -1057,7 +1059,7 @@ export function ScheduleEditor<Binding>({
       </Dialog>
       <ConfirmDialog
         open={discard}
-        title="放弃更改？"
+        title="放弃更改"
         confirmLabel="放弃更改"
         onClose={() => setDiscard(false)}
         onConfirm={() => {
@@ -1065,7 +1067,7 @@ export function ScheduleEditor<Binding>({
           onClose();
         }}
       >
-        <p>当前的时间和执行列表尚未保存。</p>
+        <p>当前的时间和执行列表尚未保存</p>
       </ConfirmDialog>
       <ConfirmDialog
         open={replacement !== null}

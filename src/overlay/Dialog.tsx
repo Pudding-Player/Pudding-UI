@@ -47,8 +47,9 @@ export function Dialog({
   canDismiss.current = dismissible;
   const present = usePresence(open, layer, {
     content: panel,
-    y: 8,
-    scale: 0.985,
+    // 淡入淡出期间，正文始终按最终位置和字号渲染。
+    y: 0,
+    scale: 1,
     duration: 320,
   });
   const snapshot = useRef({
@@ -139,18 +140,18 @@ export function Dialog({
       ref={layer}
       className="sd-dialog-layer"
       data-visible={open}
-      inert={!open}
       aria-hidden={!open}
     >
       <div
         className="sd-dialog-scrim"
-        onClick={dismissible ? onClose : undefined}
+        onClick={open && dismissible ? onClose : undefined}
       />
       <div
         ref={panel}
         className={`sd-dialog${compact ? " is-compact" : ""}${className ? ` ${className}` : ""}`}
         role="dialog"
         tabIndex={-1}
+        inert={!open}
         aria-modal="true"
         aria-labelledby={titleId}
       >

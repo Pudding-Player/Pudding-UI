@@ -22,8 +22,8 @@
 }
 
 .sd-scroll-viewport::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+  width: var(--sd-scrollbar-size, 12px);
+  height: var(--sd-scrollbar-size, 12px);
 }
 
 .sd-scroll-viewport::-webkit-scrollbar-track,
@@ -32,9 +32,9 @@
 }
 
 .sd-scroll-viewport::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--muted) 64%, var(--border-strong));
+  background: var(--sd-scrollbar-color, color-mix(in srgb, var(--muted) 64%, var(--border-strong)));
   background-clip: padding-box;
-  border: 3px solid transparent;
+  border: var(--sd-scrollbar-thumb-border, 3px) solid transparent;
   border-radius: 999px;
 }
 

@@ -82,11 +82,12 @@ export const catalog: Entry[] = [
     "按钮",
     "Button.tsx",
     "主操作、次操作、运行操作与轻量按钮，沿用原生表单语义。",
-    { children: "继续", variant: "primary", disabled: false },
+    { children: "继续", variant: "primary", disabled: false, clicks: 0 },
     [
       text("children", "文字"),
       select("variant", "样式", ["primary", "secondary", "runtime", "subtle"]),
       bool("disabled", "禁用"),
+      { key: "clicks", label: "点击次数", kind: "number", min: 0 },
     ],
   ),
   entry(

@@ -46,7 +46,8 @@ export function usePresence(
     previousContent.current = panel ?? null;
     if (previous.current !== node) {
       node.style.opacity = "0";
-      (panel ?? node).style.transform = `translateY(${y}px) scale(${scale})`;
+      (panel ?? node).style.transform =
+        y === 0 && scale === 1 ? "none" : `translateY(${y}px) scale(${scale})`;
       previous.current = node;
     }
     if (open) setRetained(true);

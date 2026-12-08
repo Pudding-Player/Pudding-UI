@@ -38,23 +38,59 @@ export interface ScheduleInput<Binding> {
 }
 
 const week = ["一", "二", "三", "四", "五", "六", "日"];
+const scheduleTextBreaks = /(?:\s+[-–—－]\s+|[.．。｡·•‧∙⋅·・･…⋯⋮⋰⋱●○◦、→]+)+/u;
+
+/** 定时配置文字共用横线连接，兼容已有名称里的旧分隔符。 */
+export function scheduleText(...parts: string[]) {
+  return parts
+    .flatMap((part) => part.split(scheduleTextBreaks))
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" - ");
+}
+
+export function scheduleName(...parts: string[]) {
+  return scheduleText(...parts).slice(0, 80).trimEnd().replace(/ -$/u, "");
+}
+
+export function scheduleDate(date: Date) {
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function scheduleTime(trigger: ScheduleTrigger) {
-  if (trigger.kind === "once")
-    return new Date(trigger.at).toLocaleString("zh-CN", {
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
+  if (trigger.kind === "once") {
+    const at = new Date(trigger.at);
+    if (!Number.isFinite(at.getTime())) return at.toLocaleDateString("zh-CN");
+    const time = at.toLocaleTimeString("zh-CN", {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
     });
-  const prefix =
-    trigger.kind === "daily"
-      ? (trigger.intervalDays ?? 1) > 1
-        ? `每 ${trigger.intervalDays} 天`
-        : "每天"
-      : trigger.kind === "weekly"
-        ? `每周${trigger.weekdays.map((day) => week[day - 1]).join("、")}`
-        : `每月${[...trigger.daysOfMonth.map((day) => `${day}日`), ...(trigger.lastDayOfMonth ? ["月末"] : [])].join("、")}`;
-  return `${prefix} ${trigger.localTimes.join("、")}${trigger.kind === "daily" && trigger.startDate ? ` · ${trigger.startDate.replaceAll("-", "/")} 起` : ""}`;
+    return scheduleText(scheduleDate(at), time);
+  }
+
+  let recurrence: string[];
+  switch (trigger.kind) {
+    case "daily": {
+      const interval = trigger.intervalDays ?? 1;
+      if (trigger.startDate) {
+        const start = trigger.startDate.replaceAll("/", "-");
+        recurrence = [`${start}起每${interval}天`];
+      } else {
+        recurrence = [interval > 1 ? `每${interval}天` : "每天"];
+      }
+      break;
+    }
+    case "weekly":
+      recurrence = trigger.weekdays.map((day) => `每周${week[day - 1]}`);
+      break;
+    case "monthly":
+      recurrence = trigger.daysOfMonth.map((day) => `每月${day}日`);
+      if (trigger.lastDayOfMonth) recurrence.push("每月末");
+      break;
+  }
+  return scheduleText(...recurrence, ...trigger.localTimes);
 }

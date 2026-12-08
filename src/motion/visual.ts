@@ -64,9 +64,10 @@ export function animateVisual(
       : `translateY(${target.y ?? 0}px) scale(${target.scale ?? 1})`;
   if (motionDisabled() || typeof node.animate !== "function")
     return Promise.resolve();
+  // 动画待开始时保持首帧，结束后由行内样式接续目标状态。
   const animation = node.animate(
     [from, { opacity: node.style.opacity, transform: node.style.transform }],
-    { duration, easing },
+    { duration, easing, fill: "backwards" },
   );
   active.set(node, animation);
   return animation.finished.then(() => {
@@ -87,7 +88,8 @@ export function springPosition(
   const previous = springs.get(node);
   const playing = active.get(node);
   if (previous && playing) {
-    const t = Math.min(0.5, Number(playing.currentTime ?? 0) / 1000);
+    const elapsed = Math.max(0, Number(playing.currentTime ?? 0));
+    const t = Math.min(elapsed, previous.duration) / 1000;
     const axis = (start: number, end: number, speed: number) => {
       const delta = start - end,
         c = speed + omega * delta,
@@ -98,10 +100,7 @@ export function springPosition(
     const y = axis(previous.from.y, previous.to.y, previous.velocity.y);
     const rendered = new DOMMatrixReadOnly(getComputedStyle(node).transform);
     from = { x: rendered.m41, y: rendered.m42 };
-    velocity =
-      Number(playing.currentTime ?? 0) >= previous.duration
-        ? { x: 0, y: 0 }
-        : { x, y };
+    velocity = elapsed >= previous.duration ? { x: 0, y: 0 } : { x, y };
   } else if (node.isConnected) {
     const rendered = new DOMMatrixReadOnly(getComputedStyle(node).transform);
     from = { x: rendered.m41, y: rendered.m42 };
@@ -140,7 +139,11 @@ export function springPosition(
     offset: (value.time * 1000) / duration,
   }));
   frames[frames.length - 1] = { transform: transform(to.x, to.y), offset: 1 };
-  const animation = node.animate(frames, { duration, easing: "linear" });
+  const animation = node.animate(frames, {
+    duration,
+    easing: "linear",
+    fill: "backwards",
+  });
   active.set(node, animation);
   springs.set(node, { from, to, velocity, duration });
   return animation.finished.then(() => {

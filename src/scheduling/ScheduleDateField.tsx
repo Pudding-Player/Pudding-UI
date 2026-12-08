@@ -5,15 +5,14 @@ import { LiquidFill } from "../LiquidFill";
 import { CalendarIcon, ChevronIcon } from "../icons";
 import { usePresence } from "../motion";
 import { useMessage } from "../overlay/Message";
+import { scheduleDate } from "./types";
 import { useSchedulePopover } from "./useSchedulePopover";
 import "./scheduling.css";
 
-const dateText = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 export function validDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T12:00:00`);
-  return Number.isFinite(date.getTime()) && dateText(date) === value;
+  return Number.isFinite(date.getTime()) && scheduleDate(date) === value;
 }
 export function normalizeDate(value: string) {
   const parts = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(value.trim());
@@ -244,7 +243,7 @@ export function ScheduleDateField({
               {Array.from({ length: 42 }, (_, index) => {
                 const date = new Date(start);
                 date.setDate(start.getDate() + index);
-                const text = dateText(date);
+                const text = scheduleDate(date);
                 return (
                   <button
                     key={text}
