@@ -235,8 +235,14 @@ export function useScheduleDrag<Binding>(
           ? scrollTarget(lib, libBox)
           : null);
       const placeholderHeight = rowHeight + "px";
-      if (list.style.getPropertyValue("--schedule-placeholder-height") !== placeholderHeight)
-        list.style.setProperty("--schedule-placeholder-height", placeholderHeight);
+      if (
+        list.style.getPropertyValue("--schedule-placeholder-height") !==
+        placeholderHeight
+      )
+        list.style.setProperty(
+          "--schedule-placeholder-height",
+          placeholderHeight,
+        );
       const now = performance.now(),
         dt = Math.max(0.001, Math.min(0.05, (now - drag.drawnAt) / 1000));
       drag.drawnAt = now;
@@ -261,13 +267,17 @@ export function useScheduleDrag<Binding>(
         window.innerWidth - 2 * edgeInset,
       );
       const discardProgress = Math.max(0, Math.min(1, drag.discardShape.value));
-      const width = normalWidth + (discardCardWidth - normalWidth) * discardProgress;
+      const width =
+        normalWidth + (discardCardWidth - normalWidth) * discardProgress;
       const normalHeight = drag.height + (rowHeight - drag.height) * progress;
       const height = normalHeight + (84 - normalHeight) * discardProgress;
       const freeX = drag.x - (width * drag.offsetX) / drag.width;
       const freeY = drag.y - (height * drag.offsetY) / drag.height;
       // 移除卡片靠近窗口右缘时向内收齐，指针留在标题一行。
-      const cardX = Math.max(edgeInset, Math.min(freeX, window.innerWidth - width - edgeInset));
+      const cardX = Math.max(
+        edgeInset,
+        Math.min(freeX, window.innerWidth - width - edgeInset),
+      );
       const cardY = drag.y - 27;
       const x = freeX + (cardX - freeX) * discardProgress;
       const y = freeY + (cardY - freeY) * discardProgress;
@@ -323,10 +333,12 @@ export function useScheduleDrag<Binding>(
         )
           focused.blur();
         drag.active = true;
-        flushSync(() => setPresentation({
-          source: drag.source,
-          overIndex: drag.source.kind === "entry" ? drag.sourceIndex : null,
-        }));
+        flushSync(() =>
+          setPresentation({
+            source: drag.source,
+            overIndex: drag.source.kind === "entry" ? drag.sourceIndex : null,
+          }),
+        );
       }
       if (drag.active) {
         event.preventDefault();
@@ -435,7 +447,13 @@ export function useScheduleDrag<Binding>(
             advance(height, targetHeight, dt);
             advance(morph, goal, dt);
             advance(discardShape, 0, dt);
-            paintShape(node, width.value, height.value, morph.value, discardShape.value);
+            paintShape(
+              node,
+              width.value,
+              height.value,
+              morph.value,
+              discardShape.value,
+            );
             if (
               Math.abs(width.value - targetWidth) +
                 Math.abs(height.value - targetHeight) <

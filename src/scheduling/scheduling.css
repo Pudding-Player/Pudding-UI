@@ -340,7 +340,13 @@
 .schedule-month-grid {
   position: fixed;
   z-index: 4;
-  width: min(360px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  width: min(
+    360px,
+    calc(
+      100vw - 24px - env(safe-area-inset-left, 0px) -
+        env(safe-area-inset-right, 0px)
+    )
+  );
   max-height: calc(100dvh - 32px);
   overflow: auto;
   padding: 12px;
@@ -412,8 +418,17 @@
 .schedule-date-popover {
   position: fixed;
   z-index: 5;
-  width: min(296px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  width: min(
+    296px,
+    calc(
+      100vw - 24px - env(safe-area-inset-left, 0px) -
+        env(safe-area-inset-right, 0px)
+    )
+  );
+  max-height: calc(
+    100dvh - 32px - env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+  );
   overflow: auto;
   padding: 12px;
   border: 1px solid var(--border);
@@ -492,8 +507,17 @@
   border-radius: var(--layout-radius);
   box-shadow: var(--shadow);
   padding: 14px 18px 8px;
-  width: min(220px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  width: min(
+    220px,
+    calc(
+      100vw - 24px - env(safe-area-inset-left, 0px) -
+        env(safe-area-inset-right, 0px)
+    )
+  );
+  max-height: calc(
+    100dvh - 32px - env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+  );
   overflow: auto;
   opacity: 0;
 }
@@ -854,13 +878,18 @@
 .schedule-drag-add {
   width: 22px;
   height: 22px;
-  opacity: calc(1 - min(1, var(--schedule-drag-morph) + var(--schedule-discard-progress)));
+  opacity: calc(
+    1 - min(1, var(--schedule-drag-morph) + var(--schedule-discard-progress))
+  );
   transform: translateX(0.5px);
 }
 .schedule-drag-remove {
   width: 14px;
   height: 14px;
-  opacity: min(1, var(--schedule-drag-morph) + var(--schedule-discard-progress));
+  opacity: min(
+    1,
+    var(--schedule-drag-morph) + var(--schedule-discard-progress)
+  );
 }
 .schedule-drag-discard {
   display: block;

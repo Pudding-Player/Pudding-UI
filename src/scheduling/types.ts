@@ -50,7 +50,10 @@ export function scheduleText(...parts: string[]) {
 }
 
 export function scheduleName(...parts: string[]) {
-  return scheduleText(...parts).slice(0, 80).trimEnd().replace(/ -$/u, "");
+  return scheduleText(...parts)
+    .slice(0, 80)
+    .trimEnd()
+    .replace(/ -$/u, "");
 }
 
 export function scheduleDate(date: Date) {

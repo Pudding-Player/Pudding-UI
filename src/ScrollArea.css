@@ -32,7 +32,10 @@
 }
 
 .sd-scroll-viewport::-webkit-scrollbar-thumb {
-  background: var(--sd-scrollbar-color, color-mix(in srgb, var(--muted) 64%, var(--border-strong)));
+  background: var(
+    --sd-scrollbar-color,
+    color-mix(in srgb, var(--muted) 64%, var(--border-strong))
+  );
   background-clip: padding-box;
   border: var(--sd-scrollbar-thumb-border, 3px) solid transparent;
   border-radius: 999px;

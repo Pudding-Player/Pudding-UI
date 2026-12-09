@@ -40,8 +40,9 @@ function createMessageStore() {
     show(owner: symbol, text: string, tone: ToastTone, action?: ToastAction) {
       text = text.trim();
       if (!text) return;
-      const index = notices.findIndex((item) =>
-        item.owner === owner && item.text === text && item.tone === tone,
+      const index = notices.findIndex(
+        (item) =>
+          item.owner === owner && item.text === text && item.tone === tone,
       );
       if (index >= 0 && notices[index]?.action === action) return;
       const item = { id: ++nextId, owner, text, tone, action };
@@ -60,7 +61,9 @@ function createMessageStore() {
   };
 }
 
-const MessageContext = createContext<ReturnType<typeof createMessageStore> | null>(null);
+const MessageContext = createContext<ReturnType<
+  typeof createMessageStore
+> | null>(null);
 const fallbackStore = createMessageStore();
 
 /** 每个软件窗口或独立预览拥有一条消息队列；页面卸载时撤掉它拥有的通知。 */
@@ -91,16 +94,22 @@ export function useMessage() {
       if (alive.current) store.show(owner.current, text, tone, action);
     };
     return {
-      error: (text: string, action?: ToastAction) => show(text, "error", action),
-      info: (text: string, options?: Options) => show(text, "info", options?.action),
-      success: (text: string, options?: Options) => show(text, "success", options?.action),
+      error: (text: string, action?: ToastAction) =>
+        show(text, "error", action),
+      info: (text: string, options?: Options) =>
+        show(text, "info", options?.action),
+      success: (text: string, options?: Options) =>
+        show(text, "success", options?.action),
       dismiss: () => store.dismissOwner(owner.current),
     };
   }, [store]);
 }
 
 /** 把从服务或缓存读到的错误作为消息宣布，同一状态的重复渲染不会重复弹出。 */
-export function useErrorMessage(text: string | null | undefined, key?: string | number) {
+export function useErrorMessage(
+  text: string | null | undefined,
+  key?: string | number,
+) {
   const message = useMessage();
   useEffect(() => {
     if (text) message.error(text);
@@ -109,28 +118,38 @@ export function useErrorMessage(text: string | null | undefined, key?: string | 
 }
 
 /** 已记录的失败可从原处重读，详细文本仍在全局消息中呈现。 */
-export function ErrorDetailsButton({ error, children, ...button }: ButtonProps & { error: string }) {
+export function ErrorDetailsButton({
+  error,
+  children,
+  ...button
+}: ButtonProps & { error: string }) {
   const message = useMessage();
   const t = useT();
-  if (!children) return (
-    <IconButton
+  if (!children)
+    return (
+      <IconButton
+        type="button"
+        aria-label={t.common.errorDetails}
+        title={t.common.errorDetails}
+        {...button}
+        onClick={(event) => {
+          event.stopPropagation();
+          message.error(error);
+        }}
+      >
+        <AlertIcon className="button-icon" />
+      </IconButton>
+    );
+  return (
+    <Button
       type="button"
-      aria-label={t.common.errorDetails}
-      title={t.common.errorDetails}
+      variant="subtle"
       {...button}
       onClick={(event) => {
         event.stopPropagation();
         message.error(error);
       }}
     >
-      <AlertIcon className="button-icon" />
-    </IconButton>
-  );
-  return (
-    <Button type="button" variant="subtle" {...button} onClick={(event) => {
-      event.stopPropagation();
-      message.error(error);
-    }}>
       {children}
     </Button>
   );
@@ -138,14 +157,22 @@ export function ErrorDetailsButton({ error, children, ...button }: ButtonProps &
 
 export function MessageHost() {
   const store = useContext(MessageContext) ?? fallbackStore;
-  const current = useSyncExternalStore(store.subscribe, store.current, () => null);
+  const current = useSyncExternalStore(
+    store.subscribe,
+    store.current,
+    () => null,
+  );
   return (
     <>
       <div className="sr-only" role="alert" aria-atomic="true">
-        {current?.tone === "error" && <span key={current.id}>{current.text}</span>}
+        {current?.tone === "error" && (
+          <span key={current.id}>{current.text}</span>
+        )}
       </div>
       <div className="sr-only" role="status" aria-atomic="true">
-        {current && current.tone !== "error" && <span key={current.id}>{current.text}</span>}
+        {current && current.tone !== "error" && (
+          <span key={current.id}>{current.text}</span>
+        )}
       </div>
       <Toast
         open={Boolean(current)}
@@ -155,7 +182,9 @@ export function MessageHost() {
         duration={current?.tone === "error" ? 7000 : 4000}
         {...(current?.action ? { action: current.action } : {})}
         announce={false}
-        onDismiss={() => { if (current) store.dismiss(current.id); }}
+        onDismiss={() => {
+          if (current) store.dismiss(current.id);
+        }}
       />
     </>
   );

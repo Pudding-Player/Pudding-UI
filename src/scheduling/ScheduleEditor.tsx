@@ -9,7 +9,12 @@ import { ConfirmDialog } from "../overlay/ConfirmDialog";
 import { useMessage } from "../overlay/Message";
 import { SlidingTabs } from "../controls/SlidingTabs";
 import { CalendarIcon, CloseIcon, GripIcon, PlusIcon } from "../icons";
-import { useFlipList, usePresence, motionDisabled, motionDuration } from "../motion";
+import {
+  useFlipList,
+  usePresence,
+  motionDisabled,
+  motionDuration,
+} from "../motion";
 import {
   scheduleDate,
   scheduleName,
@@ -155,11 +160,16 @@ export function ScheduleEditor<Binding>({
     if (!Number.isFinite(remaining)) return;
     // 同一个位置的日期退场完成后，再显出间隔控件。
     const arrival = field.animate(
-      [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+      [
+        { opacity: 0, transform: "translateY(4px)" },
+        { opacity: 1, transform: "none" },
+      ],
       {
         delay: Math.max(0, remaining),
         duration: motionDuration(field, "--motion-fast", 120),
-        easing: getComputedStyle(field).getPropertyValue("--ease-enter").trim() || "ease-out",
+        easing:
+          getComputedStyle(field).getPropertyValue("--ease-enter").trim() ||
+          "ease-out",
         fill: "backwards",
       },
     );
@@ -637,7 +647,9 @@ export function ScheduleEditor<Binding>({
                     ref={dateGroup}
                     inert={!showDate}
                     style={
-                      showDate ? undefined : (exitingDateBox.current ?? undefined)
+                      showDate
+                        ? undefined
+                        : (exitingDateBox.current ?? undefined)
                     }
                   >
                     {dateKind.current === "daily" && (
@@ -975,7 +987,9 @@ export function ScheduleEditor<Binding>({
                     }
                     key={action.id}
                     role="group"
-                    data-unavailable={!action.available || entries.length >= 32 || undefined}
+                    data-unavailable={
+                      !action.available || entries.length >= 32 || undefined
+                    }
                     aria-label={scheduleText(action.title)}
                     onPointerDown={(event) => {
                       if (
@@ -1028,7 +1042,9 @@ export function ScheduleEditor<Binding>({
                 className="schedule-drag-ghost"
                 aria-hidden="true"
               >
-                <span className="schedule-drag-grip"><GripIcon /></span>
+                <span className="schedule-drag-grip">
+                  <GripIcon />
+                </span>
                 <span className="schedule-drag-order">1</span>
                 <div className="schedule-drag-copy">
                   <span className="schedule-drag-title">

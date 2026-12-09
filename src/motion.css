@@ -82,8 +82,7 @@ textarea {
 }
 
 .switch-knob {
-  transition:
-    color var(--motion-fast) var(--ease-standard);
+  transition: color var(--motion-fast) var(--ease-standard);
 }
 
 .conversation-status.running {

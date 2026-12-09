@@ -220,7 +220,11 @@ export function Select({
         setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !trigger.current?.closest(".sd-dialog-layer, body")) return;
+      if (
+        event.key !== "Escape" ||
+        !trigger.current?.closest(".sd-dialog-layer, body")
+      )
+        return;
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
@@ -272,7 +276,12 @@ export function Select({
         disabled={disabled || !options.length}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={(event) => {
-          if (event.key === "Tab" && !event.shiftKey && expanded && footerButton.current) {
+          if (
+            event.key === "Tab" &&
+            !event.shiftKey &&
+            expanded &&
+            footerButton.current
+          ) {
             event.preventDefault();
             footerButton.current.focus();
             return;
@@ -360,7 +369,9 @@ export function Select({
                     <strong>{option.label}</strong>
                     {option.description && <small>{option.description}</small>}
                   </span>
-                  {value === option.value && <CheckIcon className="button-icon" />}
+                  {value === option.value && (
+                    <CheckIcon className="button-icon" />
+                  )}
                 </div>
               ))}
             </div>

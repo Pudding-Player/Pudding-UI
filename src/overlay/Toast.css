@@ -1,13 +1,21 @@
 .toast {
   position: fixed;
   z-index: 850;
-  inset: calc(max(var(--title-bar-height, 0px), env(safe-area-inset-top, 0px)) + var(--header-height, 52px) + 12px)
-    max(12px, env(safe-area-inset-right, 0px))
-    auto
+  inset: calc(
+      max(var(--title-bar-height, 0px), env(safe-area-inset-top, 0px)) +
+        var(--header-height, 52px) + 12px
+    )
+    max(12px, env(safe-area-inset-right, 0px)) auto
     max(12px, env(safe-area-inset-left, 0px));
   width: fit-content;
   height: fit-content;
-  max-width: min(560px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-width: min(
+    560px,
+    calc(
+      100vw - 24px - env(safe-area-inset-left, 0px) -
+        env(safe-area-inset-right, 0px)
+    )
+  );
   margin: 0 auto;
   padding: 10px 12px 10px 14px;
   display: flex;

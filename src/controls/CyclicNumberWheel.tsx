@@ -49,7 +49,9 @@ export function CyclicNumberWheel({
           "0",
         );
         node.style.transform = `translate3d(0,${distance * ROW}px,0) scale(${1 - Math.min(1, Math.abs(distance)) * 0.16})`;
-        node.style.opacity = String(Math.max(0.76, 1 - Math.abs(distance) * 0.16));
+        node.style.opacity = String(
+          Math.max(0.76, 1 - Math.abs(distance) * 0.16),
+        );
       });
     root.current?.setAttribute(
       "aria-valuenow",

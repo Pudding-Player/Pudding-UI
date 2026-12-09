@@ -29,14 +29,19 @@ export function ComposerAction({
       data-liquid-control=""
     >
       <LiquidFill interactive={!disabled || pending} />
-      {children ?? (action && (
-        <span className="composer-action-icon" aria-hidden="true">
-          <svg className="composer-action-symbol" viewBox="0 0 24 24" focusable="false">
-            <path d={composerShapes[action]} fill="currentColor" />
-          </svg>
-          <span className="composer-action-progress" />
-        </span>
-      ))}
+      {children ??
+        (action && (
+          <span className="composer-action-icon" aria-hidden="true">
+            <svg
+              className="composer-action-symbol"
+              viewBox="0 0 24 24"
+              focusable="false"
+            >
+              <path d={composerShapes[action]} fill="currentColor" />
+            </svg>
+            <span className="composer-action-progress" />
+          </span>
+        ))}
     </button>
   );
 }

@@ -72,22 +72,30 @@ export function Toast({
       data-tone={content.tone}
       data-visible={open}
       inert={!open}
-      role={announce ? (content.tone === "error" ? "alert" : "status") : undefined}
+      role={
+        announce ? (content.tone === "error" ? "alert" : "status") : undefined
+      }
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setFocused(false);
       }}
     >
       {content.tone === "error" && <AlertIcon className="toast-icon" />}
       {content.tone === "success" && <CheckIcon className="toast-icon" />}
       <span className="toast-message">{content.message}</span>
       {content.action && (
-        <Button type="button" variant="secondary" className="toast-action" onClick={() => {
-          dismiss.current();
-          content.action?.onAction();
-        }}>
+        <Button
+          type="button"
+          variant="secondary"
+          className="toast-action"
+          onClick={() => {
+            dismiss.current();
+            content.action?.onAction();
+          }}
+        >
           {content.action.label}
         </Button>
       )}

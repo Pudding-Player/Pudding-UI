@@ -61,7 +61,10 @@
   opacity: 0;
 }
 
-.app-checkbox input:checked + .app-checkbox-box > :is(.liquid-fill, .app-checkbox-mark) {
+.app-checkbox
+  input:checked
+  + .app-checkbox-box
+  > :is(.liquid-fill, .app-checkbox-mark) {
   opacity: 1;
 }
 

@@ -20,7 +20,9 @@ export function Button({
       data-liquid-control={primary ? "" : undefined}
     >
       {primary && (
-        <LiquidFill interactive={!props.disabled || String(props["aria-busy"]) === "true"} />
+        <LiquidFill
+          interactive={!props.disabled || String(props["aria-busy"]) === "true"}
+        />
       )}
       {children}
     </button>

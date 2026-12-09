@@ -18,7 +18,9 @@ export function ScrollArea({
     >
       <div
         {...props}
-        className={["sd-scroll-viewport", viewportClassName].filter(Boolean).join(" ")}
+        className={["sd-scroll-viewport", viewportClassName]
+          .filter(Boolean)
+          .join(" ")}
         data-ui="scroll-viewport"
       />
     </div>

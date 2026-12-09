@@ -14,7 +14,11 @@ export function Radio({
       aria-disabled={props.disabled || undefined}
     >
       <input {...props} type="radio" />
-      <span className="app-radio-disc" data-liquid-surface="" aria-hidden="true">
+      <span
+        className="app-radio-disc"
+        data-liquid-surface=""
+        aria-hidden="true"
+      >
         <LiquidFill interactive={Boolean(props.checked) && !props.disabled} />
       </span>
     </span>

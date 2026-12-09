@@ -23,10 +23,12 @@ export function MotionSwitch({
       node.style.opacity = "0.78";
       node.style.transform = `translateY(${kind === "page" ? 5 : 3}px)`;
     }
-    const duration = motionDuration(node, kind === "page" ? "--motion-base" : "--motion-fast", kind === "page" ? 240 : 120);
-    void animateVisual(node, { opacity: 1 }, duration).catch(
-      () => {},
+    const duration = motionDuration(
+      node,
+      kind === "page" ? "--motion-base" : "--motion-fast",
+      kind === "page" ? 240 : 120,
     );
+    void animateVisual(node, { opacity: 1 }, duration).catch(() => {});
   }, [viewKey, kind]);
   useLayoutEffect(() => {
     const node = root.current;

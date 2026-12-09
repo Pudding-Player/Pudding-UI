@@ -21,8 +21,7 @@
   height: 14px;
   border-radius: 50%;
   color: var(--surface);
-  transition:
-    color var(--motion-fast, 120ms) var(--ease-standard, ease);
+  transition: color var(--motion-fast, 120ms) var(--ease-standard, ease);
 }
 
 .switch-knob > svg {

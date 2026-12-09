@@ -17,7 +17,7 @@ const HOVER_REGIONS = [
 function pigmentRegion(region: number, progress: number) {
   const end = HOVER_REGIONS[region]!.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
   let index = 0;
-  return REST_REGIONS[region]!.replace(/-?\d+(?:\.\d+)?/g, value => {
+  return REST_REGIONS[region]!.replace(/-?\d+(?:\.\d+)?/g, (value) => {
     const from = Number(value);
     const to = end[index++]!;
     return " " + String(Number((from + (to - from) * progress).toFixed(3)));
@@ -52,8 +52,10 @@ export function LiquidFill({ interactive = true }: { interactive?: boolean }) {
     if (!interactive || !control) return;
 
     const update = () => {
-      const next = !control.matches(":disabled, [aria-disabled='true']") &&
-        pointerInside ? 1 : 0;
+      const next =
+        !control.matches(":disabled, [aria-disabled='true']") && pointerInside
+          ? 1
+          : 0;
       if (next === target) return;
       target = next;
       cancelAnimationFrame(frame);
@@ -67,8 +69,10 @@ export function LiquidFill({ interactive = true }: { interactive?: boolean }) {
         const decay = Math.exp(-damping * seconds);
         const position = next + (displacement + impulse * seconds) * decay;
         velocity = (speed - damping * impulse * seconds) * decay;
-        if (seconds > 0.4 ||
-          (Math.abs(position - next) < 0.004 && Math.abs(velocity) < 0.12)) {
+        if (
+          seconds > 0.4 ||
+          (Math.abs(position - next) < 0.004 && Math.abs(velocity) < 0.12)
+        ) {
           velocity = 0;
           paint(next);
           return;
@@ -100,15 +104,32 @@ export function LiquidFill({ interactive = true }: { interactive?: boolean }) {
 
   return (
     <span className="liquid-fill" aria-hidden="true">
-      <svg ref={root} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" focusable="false">
+      <svg
+        ref={root}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        preserveAspectRatio="none"
+        focusable="false"
+      >
         <defs>
-          <filter id={`${id}-fusion`} x="-35" y="-25" width="206" height="94" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+          <filter
+            id={`${id}-fusion`}
+            x="-35"
+            y="-25"
+            width="206"
+            height="94"
+            filterUnits="userSpaceOnUse"
+            colorInterpolationFilters="sRGB"
+          >
             <feGaussianBlur ref={blur} stdDeviation="12" />
           </filter>
         </defs>
         <rect width={WIDTH} height={HEIGHT} fill="var(--liquid-base-end)" />
         {/* A single authored, irregular layout shared by every instance and viewport. */}
-        <g ref={pigment} fill="var(--liquid-base-start)" filter={`url(#${id}-fusion)`}>
+        <g
+          ref={pigment}
+          fill="var(--liquid-base-start)"
+          filter={`url(#${id}-fusion)`}
+        >
           <path d={pigmentRegion(0, 0)} />
           <path d={pigmentRegion(1, 0)} />
         </g>

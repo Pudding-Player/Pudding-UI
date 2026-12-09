@@ -27,7 +27,10 @@ export function useSchedulePopover(
         ?.getBoundingClientRect();
       const box = control.getBoundingClientRect();
       const size = { width: popup.offsetWidth, height: popup.offsetHeight };
-      const bottom = Math.min(innerHeight - 12, (foot?.top ?? bounds.bottom) - 10);
+      const bottom = Math.min(
+        innerHeight - 12,
+        (foot?.top ?? bounds.bottom) - 10,
+      );
       const topLimit = Math.max(12, (head?.bottom ?? bounds.top) + 8);
       const top =
         box.bottom + 6 + size.height <= bottom
@@ -37,13 +40,13 @@ export function useSchedulePopover(
         12,
         Math.max(
           bounds.left + 12,
-          Math.min(box.left, Math.min(innerWidth - 12, bounds.right - 12) - size.width),
+          Math.min(
+            box.left,
+            Math.min(innerWidth - 12, bounds.right - 12) - size.width,
+          ),
         ),
       );
-      const y = Math.max(
-        topLimit,
-        Math.min(top, bottom - size.height),
-      );
+      const y = Math.max(topLimit, Math.min(top, bottom - size.height));
       popup.style.left = `${left}px`;
       popup.style.top = `${y}px`;
     };

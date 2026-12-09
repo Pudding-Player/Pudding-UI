@@ -88,7 +88,9 @@ export function TaskCard<T extends TaskCardData>({
   const problem = [
     task.issue && (issueText || task.issue),
     !running && activeRun?.error && (runErrorText || activeRun.error),
-  ].filter(Boolean).join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
   useLayoutEffect(() => {
     const node = panel.current;
     const trigger = container.current?.querySelector("button");

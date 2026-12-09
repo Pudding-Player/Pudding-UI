@@ -89,11 +89,16 @@ function RadioPreview({
 function MessagePreview({ tone, content }: { tone: string; content: string }) {
   const message = useMessage();
   return (
-    <Button variant="primary" onClick={() => {
-      if (tone === "error") message.error(content);
-      else if (tone === "success") message.success(content);
-      else message.info(content);
-    }}>显示消息</Button>
+    <Button
+      variant="primary"
+      onClick={() => {
+        if (tone === "error") message.error(content);
+        else if (tone === "success") message.success(content);
+        else message.info(content);
+      }}
+    >
+      显示消息
+    </Button>
   );
 }
 
@@ -124,14 +129,23 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
     );
   switch (id) {
     case "guide":
-      return <GuidePreview scenario={str(p, "scenario")} centered={checked(p, "centered")} />;
+      return (
+        <GuidePreview
+          scenario={str(p, "scenario")}
+          centered={checked(p, "centered")}
+        />
+      );
     case "icon-library":
-      return <IconLibrary
-        size={Math.max(16, Math.min(40, Number(p.size) || 24))}
-        mode={p.mode === "static" || p.mode === "interactive" ? p.mode : "compare"}
-        selectedIcon={str(p, "selectedIcon")}
-        onSelect={value => onPatch("selectedIcon", value)}
-      />;
+      return (
+        <IconLibrary
+          size={Math.max(16, Math.min(40, Number(p.size) || 24))}
+          mode={
+            p.mode === "static" || p.mode === "interactive" ? p.mode : "compare"
+          }
+          selectedIcon={str(p, "selectedIcon")}
+          onSelect={(value) => onPatch("selectedIcon", value)}
+        />
+      );
     case "component-gallery":
       return <ComponentGallery />;
     case "schedule-time-field":
@@ -328,7 +342,12 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
       );
     case "scroll-area":
       return inside(
-        <ScrollArea className="frame-scroll-area" tabIndex={0} role="region" aria-label="设置">
+        <ScrollArea
+          className="frame-scroll-area"
+          tabIndex={0}
+          role="region"
+          aria-label="设置"
+        >
           <div className="frame-scroll-content">
             {[
               ["notifications", "桌面通知"],
@@ -338,7 +357,11 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
               ["memory", "启用记忆"],
             ].map(([key, title]) => (
               <SettingRow key={key} label={title}>
-                <Switch label={title} checked={checked(p, key)} onChange={change(key)} />
+                <Switch
+                  label={title}
+                  checked={checked(p, key)}
+                  onChange={change(key)}
+                />
               </SettingRow>
             ))}
           </div>
@@ -422,25 +445,27 @@ function render({ entry, props: p, onPatch }: RenderProps): ReactNode {
         </>
       );
     case "message":
-      return <MessagePreview tone={str(p, "tone")} content={str(p, "content")} />;
+      return (
+        <MessagePreview tone={str(p, "tone")} content={str(p, "content")} />
+      );
     case "toast":
       return (
         <>
           <Button onClick={() => onPatch("visible", true)}>显示提示</Button>
-            <Toast
-              open={checked(p, "visible")}
-              message={str(p, "message")}
-              duration={Number(p.duration) || 0}
-              onDismiss={() => onPatch("visible", false)}
-              {...(p.action
-                ? {
-                    action: {
-                      label: str(p, "action"),
-                      onAction: () => onPatch("clicked", true),
-                    },
-                  }
-                : {})}
-            />
+          <Toast
+            open={checked(p, "visible")}
+            message={str(p, "message")}
+            duration={Number(p.duration) || 0}
+            onDismiss={() => onPatch("visible", false)}
+            {...(p.action
+              ? {
+                  action: {
+                    label: str(p, "action"),
+                    onAction: () => onPatch("clicked", true),
+                  },
+                }
+              : {})}
+          />
         </>
       );
     case "extension-row":
@@ -631,7 +656,9 @@ function applyTheme(theme: Theme, tokens: Record<string, string>) {
 }
 
 export const renderer: LibraryRenderer = {
-  render: (props) => <MessageProvider key={props.entry.id}>{render(props)}</MessageProvider>,
+  render: (props) => (
+    <MessageProvider key={props.entry.id}>{render(props)}</MessageProvider>
+  ),
   applyTheme,
   renderScene: (props) => (
     <div className="frame-scene">
@@ -640,7 +667,9 @@ export const renderer: LibraryRenderer = {
         <h1>{props.entry.label}</h1>
         <p>与主程序共用 @pudding/ui；以下操作仅修改预览参数。</p>
       </header>
-      <section><MessageProvider key={props.entry.id}>{render(props)}</MessageProvider></section>
+      <section>
+        <MessageProvider key={props.entry.id}>{render(props)}</MessageProvider>
+      </section>
     </div>
   ),
 };

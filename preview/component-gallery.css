@@ -52,7 +52,14 @@
   justify-content: space-between;
 }
 @media (max-width: 560px) {
-  .component-gallery { padding: 20px; }
-  .gallery-fields { grid-template-columns: minmax(0, 1fr); }
-  .gallery-toolbar .search-field { max-width: none; flex-basis: 100%; }
+  .component-gallery {
+    padding: 20px;
+  }
+  .gallery-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gallery-toolbar .search-field {
+    max-width: none;
+    flex-basis: 100%;
+  }
 }

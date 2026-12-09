@@ -186,18 +186,21 @@ export function Guide({
     };
     const reveal = (panel: HTMLElement) => {
       moving = true;
-      void animateVisual(panel, { opacity: 1 }, 240).then(() => {
-        if (disposed || closing || wrapper !== panel) return;
-        moving = false;
-        panel.inert = false;
-        const next = panel.querySelector<HTMLButtonElement>(
-          "[data-guide-next]:enabled",
-        );
-        if (next) {
-          next.dataset.guideAutoFocus = "";
-          next.focus({ preventScroll: true });
-        }
-      }, () => {});
+      void animateVisual(panel, { opacity: 1 }, 240).then(
+        () => {
+          if (disposed || closing || wrapper !== panel) return;
+          moving = false;
+          panel.inert = false;
+          const next = panel.querySelector<HTMLButtonElement>(
+            "[data-guide-next]:enabled",
+          );
+          if (next) {
+            next.dataset.guideAutoFocus = "";
+            next.focus({ preventScroll: true });
+          }
+        },
+        () => {},
+      );
     };
 
     const onKey = (event: KeyboardEvent) => {
@@ -382,7 +385,10 @@ export function Guide({
         wrapper.setAttribute("aria-describedby", descriptionId);
         wrapper.setAttribute(
           "aria-modal",
-          String(!step.interactive && !document.querySelector(windowControlsSelector)),
+          String(
+            !step.interactive &&
+              !document.querySelector(windowControlsSelector),
+          ),
         );
         wrapper.setAttribute("role", "dialog");
         popover.description.replaceChildren();
@@ -405,7 +411,10 @@ export function Guide({
           Number.parseFloat(
             getComputedStyle(positioned).getPropertyValue("--title-bar-height"),
           ) || 0;
-        if (reservedTop && positioned.getBoundingClientRect().top < reservedTop) {
+        if (
+          reservedTop &&
+          positioned.getBoundingClientRect().top < reservedTop
+        ) {
           positioned.style.top = `${reservedTop}px`;
           positioned.style.bottom = "auto";
         }
@@ -415,7 +424,12 @@ export function Guide({
         const presented = pendingEntrance;
         // 此时高亮已落位。等 Driver 结束本次测量后，用滚动后的坐标显示气泡。
         queueMicrotask(() => {
-          if (!presented || closing || disposed || pendingEntrance !== presented)
+          if (
+            !presented ||
+            closing ||
+            disposed ||
+            pendingEntrance !== presented
+          )
             return;
           engine.refresh();
           pendingEntrance = null;

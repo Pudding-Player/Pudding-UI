@@ -42,7 +42,9 @@ export function useFlipList(
     let newScroll = oldScroll;
     if (oldScroll > 0 && !document.documentElement.dataset.sdDragging) {
       const anchor = [...previous.current]
-        .filter(([node, position]) => next.has(node) && position.y >= oldScroll - 1)
+        .filter(
+          ([node, position]) => next.has(node) && position.y >= oldScroll - 1,
+        )
         .sort((a, b) => a[1].y - b[1].y)[0];
       if (anchor)
         newScroll = Math.max(

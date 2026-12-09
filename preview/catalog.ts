@@ -44,7 +44,21 @@ const entry = (
   props,
   fields,
   ...(basics
-    ? { basicComponentIds: [...new Set(basics.map(id => "pudding:" + (id.endsWith("-icon") || id === "wordmark" || id === "disclosure-chevron" ? "icon-library" : id)))] }
+    ? {
+        basicComponentIds: [
+          ...new Set(
+            basics.map(
+              (id) =>
+                "pudding:" +
+                (id.endsWith("-icon") ||
+                id === "wordmark" ||
+                id === "disclosure-chevron"
+                  ? "icon-library"
+                  : id),
+            ),
+          ),
+        ],
+      }
     : {}),
 });
 const options: Record<string, string>[] = [
@@ -71,9 +85,17 @@ export const catalog: Entry[] = [
     preview: { viewport: { width: 880, height: 760, minWidth: 320 } },
     props: {},
     fields: [],
-    basicComponentIds: ["pudding:button", "pudding:icon-button", "pudding:switch",
-      "pudding:checkbox", "pudding:radio", "pudding:select", "pudding:text-field",
-      "pudding:sliding-tabs", "pudding:composer-action"],
+    basicComponentIds: [
+      "pudding:button",
+      "pudding:icon-button",
+      "pudding:switch",
+      "pudding:checkbox",
+      "pudding:radio",
+      "pudding:select",
+      "pudding:text-field",
+      "pudding:sliding-tabs",
+      "pudding:composer-action",
+    ],
   },
   entry(
     "button",
@@ -152,10 +174,7 @@ export const catalog: Entry[] = [
     "controls/Radio.tsx",
     "对话问答使用的原生单选框。",
     { value: "first", disabled: false },
-    [
-      select("value", "选项", ["first", "second"]),
-      bool("disabled", "禁用"),
-    ],
+    [select("value", "选项", ["first", "second"]), bool("disabled", "禁用")],
   ),
   entry(
     "number-wheel",
@@ -307,7 +326,13 @@ export const catalog: Entry[] = [
     "布局",
     "ScrollArea.tsx",
     "滚动条位于容器内沿，与内容留出间距，支持原生滚动操作。",
-    { notifications: true, reminders: true, updates: false, tray: true, memory: true },
+    {
+      notifications: true,
+      reminders: true,
+      updates: false,
+      tray: true,
+      memory: true,
+    },
     [],
     ["setting-row", "switch"],
   ),
@@ -402,14 +427,38 @@ export const catalog: Entry[] = [
     ["dialog"],
   ),
   {
-    ...entry("guide", "Guide", "用户引导", "提示与加载", "overlay/Guide.tsx",
+    ...entry(
+      "guide",
+      "Guide",
+      "用户引导",
+      "提示与加载",
+      "overlay/Guide.tsx",
       "高亮当前操作，逐步介绍功能；支持多步引导、单点提示和居中说明。",
-      { scenario: "normal", centered: false }, [
-        { key: "scenario", label: "示例内容", kind: "select", options: ["normal", "empty", "single", "long"], optionLabels: { normal: "普通列表", empty: "空列表", single: "单条内容", long: "长内容" } },
+      { scenario: "normal", centered: false },
+      [
+        {
+          key: "scenario",
+          label: "示例内容",
+          kind: "select",
+          options: ["normal", "empty", "single", "long"],
+          optionLabels: {
+            normal: "普通列表",
+            empty: "空列表",
+            single: "单条内容",
+            long: "长内容",
+          },
+        },
         bool("centered", "最后一步居中"),
-      ], ["button", "icon-button"]),
+      ],
+      ["button", "icon-button"],
+    ),
     wide: true,
-    preview: { viewport: { width: 960, height: 720, minWidth: 320 }, scene: false, states: false, highlight: false },
+    preview: {
+      viewport: { width: 960, height: 720, minWidth: 320 },
+      scene: false,
+      states: false,
+      highlight: false,
+    },
   },
   entry(
     "message",
@@ -419,7 +468,10 @@ export const catalog: Entry[] = [
     "overlay/Message.tsx",
     "顺序显示并自动播报消息，错误提示覆盖当前界面且不改变页面布局。",
     { content: "连接失败，请重试。", tone: "error" },
-    [text("content", "消息内容"), select("tone", "类型", ["info", "success", "error"])],
+    [
+      text("content", "消息内容"),
+      select("tone", "类型", ["info", "success", "error"]),
+    ],
     ["toast", "button", "icon-library"],
   ),
   entry(
@@ -573,17 +625,37 @@ export const catalog: Entry[] = [
     ],
   ),
   {
-    ...entry("icon-library", "IconLibrary", "图标库", "图标",
-      "icons/icons.tsx", "逐格对照静态图标和真实交互，支持搜索与复制用法。",
-      { size: 24, selectedIcon: "", mode: "compare" }, [
+    ...entry(
+      "icon-library",
+      "IconLibrary",
+      "图标库",
+      "图标",
+      "icons/icons.tsx",
+      "逐格对照静态图标和真实交互，支持搜索与复制用法。",
+      { size: 24, selectedIcon: "", mode: "compare" },
+      [
         {
-          key: "mode", label: "展示方式", kind: "select",
+          key: "mode",
+          label: "展示方式",
+          kind: "select",
           options: ["static", "interactive", "compare"],
-          optionLabels: { static: "静态图标", interactive: "交互演示", compare: "静态与交互对照" },
+          optionLabels: {
+            static: "静态图标",
+            interactive: "交互演示",
+            compare: "静态与交互对照",
+          },
         },
-        { key: "size", label: "图标尺寸", kind: "number", min: 16, max: 40, step: 2 },
+        {
+          key: "size",
+          label: "图标尺寸",
+          kind: "number",
+          min: 16,
+          max: 40,
+          step: 2,
+        },
         { key: "selectedIcon", label: "选中图标", kind: "text" },
-      ]),
+      ],
+    ),
     source: "preview/IconLibrary.tsx",
     package: "",
     legacyIds: legacyIconIds,
@@ -610,30 +682,79 @@ catalog.push(
 
 catalog.push(
   entry(
-    "schedule-time-field", "ScheduleTimeField", "时间选择", "日期与定时任务",
-    "scheduling/ScheduleTimeField.tsx", "完整的小时、分钟输入与循环滚轮，支持手输、键盘和展开收起动效。",
-    { value: "09:30" }, [text("value", "时间")], ["number-wheel", "icon-button"],
+    "schedule-time-field",
+    "ScheduleTimeField",
+    "时间选择",
+    "日期与定时任务",
+    "scheduling/ScheduleTimeField.tsx",
+    "完整的小时、分钟输入与循环滚轮，支持手输、键盘和展开收起动效。",
+    { value: "09:30" },
+    [text("value", "时间")],
+    ["number-wheel", "icon-button"],
   ),
   entry(
-    "schedule-date-field", "ScheduleDateField", "日期选择", "日期与定时任务",
-    "scheduling/ScheduleDateField.tsx", "带日历弹层的日期输入，支持翻月、手输与最早日期限制。",
-    { value: "2026-12-01", min: "1601-01-01" }, [text("value", "日期"), text("min", "最早日期")], ["icon-button"],
+    "schedule-date-field",
+    "ScheduleDateField",
+    "日期选择",
+    "日期与定时任务",
+    "scheduling/ScheduleDateField.tsx",
+    "带日历弹层的日期输入，支持翻月、手输与最早日期限制。",
+    { value: "2026-12-01", min: "1601-01-01" },
+    [text("value", "日期"), text("min", "最早日期")],
+    ["icon-button"],
   ),
   {
     ...entry(
-      "schedule-editor", "ScheduleEditor", "定时任务编辑器", "日期与定时任务",
-      "scheduling/ScheduleEditor.tsx", "主程序共用编辑器，包含重复周期、日期时间、任务库与拖动排序；预览保存到本页。",
-      { open: true, editing: true, mode: "daily", entryCount: 2 }, [
-        bool("open", "显示弹窗"), bool("editing", "编辑已有任务"),
-        { ...select("mode", "重复方式", ["once", "daily", "weekly", "monthly"]), optionLabels: { once: "指定日期", daily: "按天", weekly: "每周", monthly: "每月" } },
-        { key: "entryCount", label: "已有任务数量", kind: "number", min: 0, max: 3 },
-      ], ["schedule-time-field", "schedule-date-field", "sliding-tabs", "dialog", "confirm-dialog", "search-field"],
+      "schedule-editor",
+      "ScheduleEditor",
+      "定时任务编辑器",
+      "日期与定时任务",
+      "scheduling/ScheduleEditor.tsx",
+      "主程序共用编辑器，包含重复周期、日期时间、任务库与拖动排序；预览保存到本页。",
+      { open: true, editing: true, mode: "daily", entryCount: 2 },
+      [
+        bool("open", "显示弹窗"),
+        bool("editing", "编辑已有任务"),
+        {
+          ...select("mode", "重复方式", ["once", "daily", "weekly", "monthly"]),
+          optionLabels: {
+            once: "指定日期",
+            daily: "按天",
+            weekly: "每周",
+            monthly: "每月",
+          },
+        },
+        {
+          key: "entryCount",
+          label: "已有任务数量",
+          kind: "number",
+          min: 0,
+          max: 3,
+        },
+      ],
+      [
+        "schedule-time-field",
+        "schedule-date-field",
+        "sliding-tabs",
+        "dialog",
+        "confirm-dialog",
+        "search-field",
+      ],
     ),
-    preview: { viewport: { width: 1120, height: 820, minWidth: 320 }, scene: false },
+    preview: {
+      viewport: { width: 1120, height: 820, minWidth: 320 },
+      scene: false,
+    },
   },
   entry(
-    "schedule-card", "ScheduleCard", "定时任务卡片与菜单", "日期与定时任务",
-    "scheduling/ScheduleCard.tsx", "正式列表使用的任务卡片、开关和更多菜单，支持点击与右键；编辑操作打开完整编辑器。",
-    {}, [], ["switch", "icon-button", "schedule-editor"],
+    "schedule-card",
+    "ScheduleCard",
+    "定时任务卡片与菜单",
+    "日期与定时任务",
+    "scheduling/ScheduleCard.tsx",
+    "正式列表使用的任务卡片、开关和更多菜单，支持点击与右键；编辑操作打开完整编辑器。",
+    {},
+    [],
+    ["switch", "icon-button", "schedule-editor"],
   ),
 );
