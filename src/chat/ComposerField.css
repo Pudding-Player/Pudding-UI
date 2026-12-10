@@ -22,6 +22,8 @@ textarea.sd-field.is-bare.sd-composer-field {
   position: relative;
   width: 100%;
   min-width: 0;
+  /* 自绘光标只画在输入框范围内，输入框滚走后不会压到外面的内容上。 */
+  overflow: hidden;
 }
 .sd-composer-editor > textarea.sd-composer-field {
   position: relative;
@@ -60,6 +62,68 @@ textarea.sd-field.is-bare.sd-composer-field {
   textarea.sd-composer-field::selection {
   color: transparent;
   background: color-mix(in srgb, var(--gold) 25%, transparent);
+}
+
+/* 自绘光标。系统光标只有 1 像素且硬生生地亮灭；这里换成 2 像素的圆角竖线，
+   输入时常亮，停手后柔和闪烁。量位置用的副本不可见，也不占布局。 */
+.sd-composer-ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  pointer-events: none;
+}
+/* 量字体框高度用的探针：脱离排版，不影响副本的换行。 */
+.sd-composer-caret-probe {
+  position: absolute;
+}
+.sd-composer-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  /* 外圈一像素与输入框底色相同：落在两个字之间时和两侧笔画留出细缝，不糊在一起。 */
+  box-shadow: 0 0 0 1px var(--surface);
+  pointer-events: none;
+  animation: sd-composer-caret-blink 1.1s ease-in-out infinite;
+}
+.sd-composer-caret[data-busy],
+:root[data-reduced-motion="true"] .sd-composer-caret {
+  animation: none;
+}
+.sd-composer-editor:has(> .sd-composer-caret:not([hidden]))
+  > textarea.sd-composer-field {
+  caret-color: transparent;
+}
+
+@keyframes sd-composer-caret-blink {
+  0%,
+  41% {
+    opacity: 1;
+  }
+  55%,
+  86% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 高对比度下颜色由系统接管，画不准，退回系统光标。 */
+@media (forced-colors: active) {
+  .sd-composer-caret {
+    display: none;
+  }
+  .sd-composer-editor:has(> .sd-composer-caret:not([hidden]))
+    > textarea.sd-composer-field {
+    caret-color: auto;
+  }
 }
 
 @supports (field-sizing: content) {
