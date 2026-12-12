@@ -319,6 +319,7 @@
 .schedule-month > button {
   width: 100%;
   min-height: 42px;
+  border-color: var(--border);
   justify-content: flex-start;
   max-width: 100%;
   overflow: hidden;
@@ -336,6 +337,7 @@
 .schedule-month > button span {
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 .schedule-month-grid {
   position: fixed;
@@ -343,7 +345,7 @@
   width: min(
     360px,
     calc(
-      100vw - 24px - env(safe-area-inset-left, 0px) -
+      100vw - 48px - env(safe-area-inset-left, 0px) -
         env(safe-area-inset-right, 0px)
     )
   );
@@ -357,6 +359,10 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+}
+.schedule-month-grid button {
+  padding: 0;
+  white-space: nowrap;
 }
 .schedule-time-field {
   position: relative;
@@ -1091,6 +1097,9 @@
   .schedule-month-grid {
     padding: 10px;
     gap: 4px;
+  }
+  .schedule-last-day {
+    grid-column: span 2;
   }
 }
 .schedule-time-section h3,
