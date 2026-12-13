@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 
 import { MoreIcon, PinIcon } from "./icons";
 import { usePresence } from "./motion";
-import { ErrorDetailsButton } from "./overlay/Message";
+import { ErrorDetailsButton, useMessage } from "./overlay/Message";
 import "./task-card.css";
 import { useT } from "./i18n";
 
@@ -74,6 +74,7 @@ export function TaskCard<T extends TaskCardData>({
   runErrorText?: string;
 }) {
   const t = useT();
+  const message = useMessage();
   const [menu, setMenu] = useState(false);
   const [menuPoint, setMenuPoint] = useState<{ x: number; y: number } | null>(
     null,
@@ -85,8 +86,9 @@ export function TaskCard<T extends TaskCardData>({
     applications ?? (task.shortcut ? [task.shortcut.applicationName] : []);
   const targetNames =
     targets ?? (task.shortcut ? [task.shortcut.targetName] : []);
+  const issue = task.issue && (issueText || task.issue);
   const problem = [
-    task.issue && (issueText || task.issue),
+    issue,
     !running && activeRun?.error && (runErrorText || activeRun.error),
   ]
     .filter(Boolean)
@@ -137,7 +139,9 @@ export function TaskCard<T extends TaskCardData>({
     ? () => actions.run(task)
     : task.state === "unavailable"
       ? () => actions.connect?.(task)
-      : () => actions.open?.(task);
+      : task.state === "invalid" && issue
+        ? () => message.error(issue)
+        : () => actions.open?.(task);
   const openable = Boolean(actions.open);
   // 整卡点击打开详情：按钮/菜单等交互元素与正在选择的文本都不误触。
   const openFromCard = (event: ReactMouseEvent<HTMLDivElement>) => {
