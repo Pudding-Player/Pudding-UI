@@ -171,7 +171,7 @@ export function FolderIcon(p: IconProps) {
 export function PlusIcon(p: IconProps) {
   return (
     <Svg {...p}>
-      <path d="M12 5.5v13m-6.5-6.5h13" />
+      <path d="M12 5v14M5 12h14" strokeWidth="2.2" />
     </Svg>
   );
 }
@@ -310,8 +310,9 @@ export function TrashIcon(p: IconProps) {
   return (
     <Svg {...p}>
       <path
-        d="M4.8 6.5h14.4M9 6.5V5.4A1.4 1.4 0 0 1 10.4 4h3.2A1.4 1.4 0 0 1 15 5.4v1.1
-      M6.3 6.5l.7 11a3 3 0 0 0 3 2.8h4a3 3 0 0 0 3-2.8l.7-11M10.3 10.5v5.3m3.4-5.3v5.3"
+        strokeWidth="2"
+        d="M3.5 6.5h17M8.5 6.5V5.4A2.4 2.4 0 0 1 10.9 3h2.2a2.4 2.4 0 0 1 2.4 2.4v1.1
+        M5 6.5l.7 10.7A4 4 0 0 0 9.7 21h4.6a4 4 0 0 0 4-3.8L19 6.5M10 11v5.5m4-5.5v5.5"
       />
     </Svg>
   );
@@ -320,8 +321,10 @@ export function TrashIcon(p: IconProps) {
 export function EditIcon(p: IconProps) {
   return (
     <Svg {...p}>
-      <path d="m14.2 5.4 1.3-1.3a2.6 2.6 0 0 1 3.7 3.7L8.3 18.7q-.5.5-1.3.7l-2.7.6a.7.7 0 0 1-.8-.8l.6-2.7q.2-.8.7-1.3L14.2 5.4Z" />
-      <path d="m13.7 5.9 3.7 3.7" />
+      <path
+        strokeWidth="2"
+        d="M15.3 4.2a3.2 3.2 0 0 1 4.5 4.5L9.7 18.8a4 4 0 0 1-1.9 1.1l-3.2.8a1.1 1.1 0 0 1-1.3-1.3l.8-3.2a4 4 0 0 1 1.1-1.9L15.3 4.2ZM13.2 6.3l4.5 4.5"
+      />
     </Svg>
   );
 }
